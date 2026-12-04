@@ -220,6 +220,21 @@ main>.head input,main>.head select{background:#fff;color:#1b2333;border-color:tr
 .ses b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#fff;font-size:11.5px}
 .ses.live{background:var(--amberbg);color:var(--amber)}.ses.live b{background:var(--amber)}
 .sessions .gap{font-style:normal;font-size:11.5px;font-weight:800;color:var(--mut);border-top:2px dashed var(--rule);padding:0 4px;line-height:1}
+.forgot{background:linear-gradient(135deg,var(--amberbg),var(--card));box-shadow:var(--lift),inset 0 0 0 2px color-mix(in srgb,var(--amber) 45%,transparent)}
+.fg{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px dashed var(--rule)}.fg:first-of-type{border-top:none}
+/* members */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.mcard{display:flex;flex-direction:column;gap:12px;text-align:left;background:var(--card);border:none;border-radius:22px;padding:16px;box-shadow:var(--shadow);font-weight:600;min-height:0}
+.mcard:hover{transform:translateY(-3px);box-shadow:var(--lift)}
+.mtop{display:flex;gap:12px;align-items:center}.mi{display:flex;flex-direction:column;line-height:1.25}.mi b{font-weight:900;font-size:16px}.mi small{color:var(--mut);font-size:12.5px}
+.mcard .av,.bigav{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:16px;background:var(--soft);color:var(--mut);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--rc,var(--rule))}
+.bigav{width:72px;height:72px;font-size:24px;box-shadow:0 0 0 4px rgba(255,255,255,.15),0 0 0 7px var(--rc,rgba(255,255,255,.3))}
+.av.p-in,.bigav.p-in{--rc:var(--amber);background:var(--amberbg);color:var(--amber)}.av.p-out,.bigav.p-out{--rc:var(--green);background:var(--greenbg);color:var(--green)}
+.av.p-lv,.bigav.p-lv{--rc:var(--violet);background:var(--violetbg);color:var(--violet)}.av.p-off,.bigav.p-off{background:var(--greybg);color:var(--grey)}
+.mstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;border-top:1.5px dashed var(--rule);padding-top:10px}
+.mstats b{display:block;font-size:19px;font-weight:900}.mstats span{font-size:11.5px;color:var(--mut);font-weight:800}
+@media(min-width:901px){.tb{flex-wrap:nowrap}nav a{padding:8px 11px;font-size:14px}}
+@media(min-width:901px) and (max-width:1380px){.appn{display:none}}
 
 </style>
 </head>
@@ -297,7 +312,7 @@ const ROLES={admin:'Admin',hr:'HR / viewer',approver:'Approver',member:'Member'}
 const POLICY_DEF={monthlyCL:1,elCap:5,fyStartMonth:4,offSaturdays:[2,4],rhAllowed:5,publicTarget:10,permMaxHours:2,defaultApprover:'swapna.c@edubrisk.com',cutoff:'2026-12-04',balanceStart:'2026-01',resetFrom:'2027-04',coCarry:true,dayHours:8};
 const LEAVE_TYPES={CL:'Casual leave (CL)',EL:'Eligible leave, carried forward (EL)',CO:'Compensatory off (CO)',LOP:'Loss of pay (LOP)'};
 const HALF_CODE={CL:'CHDL',EL:'EHDL',LOP:'HDL'};
-const REQ_TYPES={leave:'Full-day leave',half:'Half-day leave',permission:'Permission (1–2 hours)',rh:'Restricted holiday',missed:'Missed check-in / check-out'};
+const REQ_TYPES={weekoff:'Weekly off',leave:'Full-day leave',half:'Half-day leave',permission:'Permission (1–2 hours)',rh:'Restricted holiday',missed:'Missed check-in / check-out'};
 const HOL_KINDS={national:'National holiday (NH)',festival:'Festival holiday (FH)',restricted:'Restricted holiday (RH, optional)'};
 const CODES={P:'Present',CL:'Casual leave',EL:'Eligible leave (carried forward)',CO:'Compensatory off',CHDL:'Half day, from CL',EHDL:'Half day, from EL',HDL:'Half day, unpaid',L:'Leave without pay',A:'Absent (no check-in, no leave)',HO:'Weekly off',NH:'National holiday',FH:'Festival holiday',RH:'Restricted holiday',W:'Worked on an off day',IN:'Checked in (today)','P?':'Present, check-out missing','W?':'Off-day work, check-out missing'};
 const OVERRIDE_CODES=['P','CL','EL','CO','CHDL','EHDL','HDL','L','A','HO','NH','FH','RH','W'];
@@ -313,7 +328,7 @@ const SEED_TEAM=[
  ["alvin.j@edubrisk.com","Alvin Jose","Customer Engagement","admin",["Alvin Jose","Alvin"]],
  ["arwa.f@edubrisk.com","Arwa Feroze","Customer Engagement","admin",["Arwa Feroze","Arwa"]],
  ["sonydas.c@edubrisk.com","Sony Das","Customer Engagement","member",["Sony"]],
- ["sana.n@edubrisk.com","Sana Nazrin","Customer Engagement","member",["Sana Nazrin","Sana"]],
+ ["sana.n@edubrisk.com","Sana Nazrin","Customer Engagement","member",["Sana Nazrin","Sana"],{weeklyOff:"flex"}],
  ["ashly.s@edubrisk.com","Ashly Sara Jose","Customer Engagement","member",["Ashly Sara Jose","Ashly Sara"]],
  ["johncy.g@edubrisk.com","Johncy George","Customer Engagement","member",["Johncy George","Johncy"]],
  ["krishnadas@edubrisk.com","Krishnadas Saiju","Leadership","hr",[]],
@@ -363,11 +378,17 @@ const depts=()=>uniq(S.team.map(m=>m.dept).filter(Boolean)).sort();
 
 /* ================= the rules engine ================= */
 function holKind(k){const h=S.hol[k];return h?h.kind:''}
-function offKind(k){const h=S.hol[k];if(h&&h.kind!=='restricted')return h.kind==='festival'?'FH':'NH';
+// Off days. Most people: Sundays, the 2nd and 4th Saturday, public holidays.
+// People with a flexible weekly off (e.g. Sana): public holidays, plus the one day a week they choose (a "weekoff" entry); weekends are normal working days.
+const isFlex=uid=>!!uid&&S.tById[uid]?.weeklyOff==='flex';
+const weekOffOn=(uid,k)=>((S.ri[uid]||{})[k]||[]).some(r=>r.type==='weekoff');
+const weekStart=k=>addDays(k,-((dowOf(k)+6)%7));
+function offKind(k,uid){const h=S.hol[k];if(h&&h.kind!=='restricted')return h.kind==='festival'?'FH':'NH';
+  if(isFlex(uid))return weekOffOn(uid,k)?'HO':'';
   const w=dowOf(k);if(w===0)return 'HO';
   if(w===6){const n=Math.ceil(kp(k).d/7);if((P().offSaturdays||[]).includes(n))return 'HO'}
   return ''}
-function workingDaysBetween(a,b){let n=0;for(let k=a;k<=b;k=addDays(k,1))if(!offKind(k))n++;return n}
+function workingDaysBetween(a,b,uid){let n=0;for(let k=a;k<=b;k=addDays(k,1))if(!offKind(k,uid))n++;return n}
 function indexRequests(){const ri={};for(const r of S.req){if(r.status!=='approved')continue;const m=(ri[r.uid]=ri[r.uid]||{});
   const from=r.from||r.date,to=r.to||r.date;if(!from)continue;
   for(let k=from;k<=to;k=addDays(k,1)){(m[k]=m[k]||[]).push(r);if(k>'2100')break}}
@@ -391,8 +412,8 @@ function dayCode_(uid,k){const today=todayKey();
   const open=L.length>0&&!L[L.length-1][1];const inAt=L[0]?.[0]||null,outAt=open?null:(L[L.length-1]?.[1]||null);
   const base={inAt,outAt,sessions:L,open,worked:L.length?workedH(L,k):null,perm,day:d||null,missed:!!missed};
   if(o&&o.code)return{...base,c:o.code,src:'override',note:o.note||''};
-  if(k<=P().cutoff){const L=S.legacy[uid+'_'+k.slice(0,7)];const c=L?.codes?.[k.slice(8)]||'';return{...base,c,src:'sheet'}}
-  const off=offKind(k);
+  if(k<=P().cutoff&&!(d&&d.inAt)){const L=S.legacy[uid+'_'+k.slice(0,7)];const c=L?.codes?.[k.slice(8)]||'';return{...base,c,src:'sheet'}}
+  const off=offKind(k,uid);
   if(off){if(inAt)return{...base,c:outAt?'W':(k===today?'IN':'W?'),extra:true};return{...base,c:off}}
   const full=rs.find(r=>r.type==='leave'),rh=rs.find(r=>r.type==='rh'),half=rs.find(r=>r.type==='half');
   if(rh)return{...base,c:'RH',req:rh};
@@ -403,10 +424,10 @@ function dayCode_(uid,k){const today=todayKey();
   if(k===today)return{...base,c:'',pendingToday:true};
   return{...base,c:'A'}}
 function monthSum(uid,ym){const t={P:0,CL:0,EL:0,CO:0,LOP:0,A:0,HO:0,NH:0,FH:0,RH:0,W:0,miss:0,half:0,perm:0,repPending:0,hours:0,full:0,workDays:0,days:0};const today=todayKey();
-  for(const k of monthDays(ym)){t.days++;if(!offKind(k))t.workDays++;const r=dayCode(uid,k);const w=WT[r.c];if(w)for(const x in w)t[x]+=w[x];
+  for(const k of monthDays(ym)){t.days++;if(!offKind(k,uid))t.workDays++;const r=dayCode(uid,k);const w=WT[r.c];if(w)for(const x in w)t[x]+=w[x];
     if(['CHDL','EHDL','HDL'].includes(r.c))t.half++;t.perm+=r.perm||0;
     const h=r.worked;if(h&&!r.open){t.hours+=h;if(r.c==='P')t.full++}
-    if(r.day&&r.day.inAt&&!r.day.report&&k<today&&k>P().cutoff)t.repPending++}
+    if(r.day&&r.day.inAt&&!r.day.report&&k<today)t.repPending++}
   t.hours=Math.round(t.hours*10)/10;t.payable=t.days-t.LOP;return t}
 function fyStartOf(ym){const[y,m]=ym.split('-').map(Number);const s=P().fyStartMonth||4;return m>=s?`${y}-${pad(s)}`:`${y-1}-${pad(s)}`}
 function firstSheetYm(uid){let f='';for(const k in S.legacy)if(k.startsWith(uid+'_')){const ym=k.slice(uid.length+1);if(!f||ym<f)f=ym}return f}
@@ -428,7 +449,7 @@ function balances(uid,ym){const p=S.tById[uid]||{};const cfOn=p.carryForward!==f
   return rows}
 const balNow=(uid,ym)=>{const b=balances(uid,ym);return b[b.length-1]};
 function rhUsed(uid,year){return S.req.filter(r=>r.uid===uid&&r.type==='rh'&&['approved','pending'].includes(r.status)&&String(r.date).startsWith(year)).length}
-function reqDays(r){if(r.type==='leave')return workingDaysBetween(r.from,r.to);if(r.type==='half')return .5;return 0}
+function reqDays(r){if(r.type==='leave')return workingDaysBetween(r.from,r.to,r.uid);if(r.type==='half')return .5;return 0}
 function reqWhen(r){if(r.type==='leave')return r.from===r.to?fmtDw(r.from):fmtD(r.from,{day:'numeric',month:'short'})+' – '+fmtD(r.to);
   if(r.type==='half')return fmtDw(r.date)+' · '+(r.half==='first'?'first half':'second half');
   if(r.type==='permission')return fmtDw(r.date)+' · '+r.fromTime+'–'+r.toTime;
@@ -447,16 +468,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.
 
 function navItems(){const n=[['today','Today'],['mine','My attendance'],['requests','Requests']];
   if(isApproverForSomeone()){const c=S.req.filter(r=>r.status==='pending'&&canDecide(r)).length;n.push(['approvals','Approvals',c])}
-  if(seesAll())n.push(['team','Who’s in'],['register','Team attendance']);
+  if(seesAll())n.push(['team','Who’s in'],['register','Team attendance'],['members','Members']);
   n.push(['holidays','Holidays']);if(isAdmin())n.push(['setup','Setup']);return n}
 function drawTop(){const n=navItems();if(!n.some(x=>x[0]===S.route))S.route='today';
   $('#nav').innerHTML=n.map(([id,l,c])=>`<a href="#${id}" class="${S.route===id?'on':''}">${esc(l)}${c?`<span class="bdg">${c}</span>`:''}</a>`).join('');
   $('#meBtn').innerHTML=`<span class="av">${esc(initials(S.me?.name||S.uid))}</span><span class="nm">${esc((S.me?.name||S.uid).split(' ')[0])}</span>`}
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==S.route){S.route=h;render()}});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==S.route){if(h==='members')S.memberId=null;S.route=h;render()}});
 let rT=0;function render(){cancelAnimationFrame(rT);rT=requestAnimationFrame(render_)}
 function render_(){if(!S.me)return;S.memo=new Map();drawTop();const m=$('#main');
   if(!S.loaded.team||!S.loaded.own){m.innerHTML='<div class="spinner"></div>';return}
-  const V={today:vToday,mine:vMine,requests:vRequests,approvals:vApprovals,team:vTeam,register:vRegister,holidays:vHolidays,setup:vSetup}[S.route]||vToday;
+  const V={members:vMembers,today:vToday,mine:vMine,requests:vRequests,approvals:vApprovals,team:vTeam,register:vRegister,holidays:vHolidays,setup:vSetup}[S.route]||vToday;
   const ae=document.activeElement,aid=ae&&ae.id,sel=aid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
   const keep={};$$('textarea[id],input[type=text][id],input[type=search][id]',m).forEach(x=>keep[x.id]=x.value);
   m.innerHTML=(S.err?`<div class="note err">${esc(S.err)}</div>`:'')+V();
@@ -481,17 +502,18 @@ function sunArc(d,k){const now=Date.now();const H=num(P().dayHours,8);let f,labe
    <text x="${cx}" y="${cy-28}" text-anchor="middle" class="sun-l">${esc(label)}</text>
    <text x="${cx}" y="${cy-6}" text-anchor="middle" class="sun-s">${esc(sub)}</text></svg>`}
 function weekStrip(uid){const k=todayKey();const w=(dowOf(k)+6)%7;const mon=addDays(k,-w);
-  return `<div class="week">${Array.from({length:7},(_,i)=>{const d=addDays(mon,i);const r=d<=k?dayCode(uid,d):{c:''};const off=offKind(d);
+  return `<div class="week">${Array.from({length:7},(_,i)=>{const d=addDays(mon,i);const r=d<=k?dayCode(uid,d):{c:''};const off=offKind(d,uid);
     return `<div class="wd${d===k?' now':''}${off?' off':''}"><span>${DOW[dowOf(d)].slice(0,2)}</span><b>${kp(d).d}</b><i class="${cls(r.c)}">${esc(r.c||(d>k?'':'·'))}</i></div>`}).join('')}</div>`}
 function wallet(uid,ym){const b=balNow(uid,ym);const cl=Math.max(0,b.A-b.usedCL);const el=Math.max(0,b.left-cl);const co=Math.max(0,b.coLeft);const tot=b.total;const sum=cl+el+co||1;
   return `<div class="wallet"><div class="wtop"><span>Leave available</span><b>${fmtN(tot)}<small> day${tot===1?'':'s'}</small></b></div>
    <div class="wbar"><i style="flex:${cl};background:var(--green)"></i><i style="flex:${el};background:var(--violet)"></i><i style="flex:${co};background:#F7904B"></i>${tot<=0?'<i style="flex:1;background:var(--rule)"></i>':''}</div>
    <div class="wleg"><span><i style="background:var(--green)"></i>CL this month <b>${fmtN(cl)}</b></span><span><i style="background:var(--violet)"></i>EL carried <b>${fmtN(el)}</b></span><span><i style="background:#F7904B"></i>Comp off <b>${fmtN(co)}</b></span></div></div>`}
-function vToday(){const k=todayKey(),uid=S.uid,me=S.me;const d=S.days[uid+'_'+k];const r=dayCode(uid,k);const off=offKind(k);
+function vToday(){const k=todayKey(),uid=S.uid,me=S.me;const d=S.days[uid+'_'+k];const r=dayCode(uid,k);const off=offKind(k,uid);
   const hol=S.hol[k];const p=istParts();const hi=p.h<12?'Good morning':p.h<17?'Good afternoon':'Good evening';
-  let ctx='Working day';if(off==='HO')ctx=dowOf(k)===0?'Sunday · weekly off':'Off Saturday';if(off==='NH'||off==='FH')ctx='Holiday · '+(hol?.name||'');
+  let ctx='Working day';if(off==='HO')ctx=isFlex(uid)?'Your weekly off':dowOf(k)===0?'Sunday · weekly off':'Off Saturday';if(off==='NH'||off==='FH')ctx='Holiday · '+(hol?.name||'');
   if(r.req)ctx=`On approved ${REQ_TYPES[r.req.type].toLowerCase()} (${r.req.leaveType||'RH'})`;
-  let st,box;
+  let st,box,nudge='';
+  if(d&&d.inAt){const L=sessOf(d);if(!L[L.length-1][1]&&workedH(L,k)>=num(P().dayHours,8))nudge=`<div class="note ok sm"><b>You’ve done ${workedH(L,k)} h today.</b> Finished for the day? Don’t forget to check out.</div>`}
   if(!d||!d.inAt){st=`<span class="pill s-no">Not checked in</span>`;
     box=`<label class="f" for="agenda">Today’s agenda <small>what you plan to work on</small></label><textarea id="agenda" placeholder="1. …&#10;2. …"></textarea>
       ${off?`<div class="note warn sm">Today is an off day. If you check in, it counts as off-day work and earns comp off.</div>`:''}
@@ -508,7 +530,15 @@ function vToday(){const k=todayKey(),uid=S.uid,me=S.me;const d=S.days[uid+'_'+k]
       <label class="f" for="rep_${k}">Work report ${d.report?`<small>saved ${fmtTs(d.reportAt)}</small>`:'<small>can be added after check-out</small>'}</label>
       <textarea id="rep_${k}" placeholder="What you completed today">${esc(d.report||'')}</textarea>
       <div class="row" style="margin-top:8px"><button data-a="saveReport" data-k="${k}">Save work report</button></div>`}
-  const pend=Object.values(S.days).filter(x=>x.uid===uid&&x.date<k&&x.date>P().cutoff&&x.inAt&&!x.report).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+  const pend=Object.values(S.days).filter(x=>x.uid===uid&&x.date<k&&x.inAt&&!x.report).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+  const forgot=Object.values(S.days).filter(x=>x.uid===uid&&x.date<k&&x.inAt&&!sessOf(x).slice(-1)[0][1]&&!S.req.some(q=>q.uid===uid&&q.type==='missed'&&q.date===x.date&&['pending','approved'].includes(q.status))).sort((a,b)=>b.date.localeCompare(a.date));
+  const forgotCard=forgot.length?`<div class="card forgot"><h3>You didn’t check out ${forgot.length>1?'on '+forgot.length+' days':'on '+fmtDw(forgot[0].date)}</h3><p class="mut sm">Tell us when you finished. It goes to your approver, and the day is counted once it’s approved.</p>
+    ${forgot.slice(0,5).map(x=>{const L=sessOf(x);const st=L[L.length-1][0];const guess=x.reportAt&&x.reportAt>st?new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false}).format(x.reportAt):'';
+      return `<div class="fg"><b>${fmtDw(x.date)}</b><span class="mut sm">checked in ${fmtT(st)}</span><label class="sm b" for="fo_${x.date}">Finished at</label><input type="time" id="fo_${x.date}" value="${guess}" style="width:auto"><button class="sm pri" data-a="forgotSend" data-k="${x.date}">Send</button></div>`}).join('')}</div>`:'';
+  let woCard='';if(isFlex(uid)){const ws=weekStart(k);const wo=S.req.find(x=>x.uid===uid&&x.type==='weekoff'&&x.status==='approved'&&weekStart(x.date)===ws);
+    woCard=`<div class="card"><div class="row"><h3>Weekly off this week</h3><span class="sp"></span>${wo?`<span class="pill s-lv">${fmtDw(wo.date)}</span>`:'<span class="pill s-pend">Not chosen yet</span>'}</div>
+     <p class="mut sm" style="margin:8px 0 10px">You choose one day off each week. Saturdays and Sundays are normal working days for you.</p>
+     <button class="sm" data-a="newReq" data-t="weekoff">${wo?'Change or add another week':'Choose my weekly off'}</button></div>`}
   const ym=k.slice(0,7),s=monthSum(uid,ym);const yr=k.slice(0,4);
   const myPend=S.req.filter(x=>x.uid===uid&&x.status==='pending');
   const nextHol=Object.entries(S.hol).filter(([dd,h])=>dd>=k&&h.kind!=='restricted').sort()[0];
@@ -520,7 +550,7 @@ function vToday(){const k=todayKey(),uid=S.uid,me=S.me;const d=S.days[uid+'_'+k]
     <div class="row" style="margin:10px 0 4px">${st}${myPend.length?`<a class="pill s-pend" href="#requests">${myPend.length} request${myPend.length>1?'s':''} waiting</a>`:''}</div>
     ${weekStrip(uid)}</div>
    <div class="hero-r" id="sunBox">${sunArc(d,k)}</div></div></section>
-  <div class="grid g2 lift"><div class="card"><h3 style="margin-bottom:4px">Your day</h3>${box}</div>
+  <div class="grid g2 lift"><div class="grid" style="align-content:start">${forgotCard}${woCard}<div class="card"><h3 style="margin-bottom:4px">Your day</h3>${nudge}${box}</div></div>
   <div class="grid" style="align-content:start">
    <div class="card">${wallet(uid,ym)}
     <div class="mini-stats"><div><b>${s.P}</b><span>days present in ${MON[+ym.slice(5)-1]}</span></div><div><b>${rhUsed(uid,yr)}/${P().rhAllowed}</b><span>restricted holidays</span></div>${nextHol?`<div><b>${fmtD(nextHol[0],{day:'numeric',month:'short'})}</b><span>next holiday · ${esc(nextHol[1].name)}</span></div>`:''}</div>
@@ -532,19 +562,21 @@ const fmtN=n=>Number.isInteger(n)?String(n):(Math.round(n*10)/10).toString();
 /* ================= My attendance ================= */
 function vMine(){const uid=S.uid;S.myYm=S.myYm||todayKey().slice(0,7);const ym=S.myYm;return calendarFor(uid,ym,true)+balanceTable(uid,ym)}
 function pendingOn(uid,k){return S.req.filter(r=>r.uid===uid&&r.status==='pending'&&((r.from&&r.from<=k&&k<=r.to)||r.date===k))}
-function calendarFor(uid,ym,own){const days=monthDays(ym);const lead=dowOf(days[0]);const today=todayKey();const s=monthSum(uid,ym);
+function calendarFor(uid,ym,own,o={}){const NAV=o.nav||'myYm';const days=monthDays(ym);const lead=dowOf(days[0]);const today=todayKey();const s=monthSum(uid,ym);
   const sel=S.mySel&&S.mySel.startsWith(ym)?S.mySel:null;
   const cells=Array(lead).fill('<div class="d blank"></div>').join('')+days.map(k=>{const r=dayCode(uid,k);
     return `<div class="d${k===today?' today':''}${k===sel?' sel':''}" data-a="pickDay" data-k="${k}"><span class="dn">${kp(k).d}</span>${r.c?chip(r.c):''}
-    ${r.inAt?`<span class="mut">${r.sessions.length>1?r.sessions.length+' sessions · '+r.worked+' h':fmtT(r.inAt)+(r.outAt?' – '+fmtT(r.outAt):'')}</span>`:''}${r.perm?'<span class="mut">permission</span>':''}${r.src==='override'?'<span class="mut">corrected</span>':''}${!offKind(k)||k<=P().cutoff?pendingOn(uid,k).map(q=>`<span class="pill s-pend" style="font-size:11px">${esc(q.leaveType||REQ_TYPES[q.type].split(' ')[0])} pending</span>`).join(''):''}</div>`}).join('');
+    ${r.inAt?`<span class="mut">${r.sessions.length>1?r.sessions.length+' sessions · '+r.worked+' h':fmtT(r.inAt)+(r.outAt?' – '+fmtT(r.outAt):'')}</span>`:''}${r.perm?'<span class="mut">permission</span>':''}${r.src==='override'?'<span class="mut">corrected</span>':''}${!offKind(k,uid)||k<=P().cutoff?pendingOn(uid,k).map(q=>`<span class="pill s-pend" style="font-size:11px">${esc(q.leaveType||REQ_TYPES[q.type].split(' ')[0])} pending</span>`).join(''):''}</div>`}).join('');
   let det='';if(sel){const r=dayCode(uid,sel),d=r.day;det=`<div class="card" style="margin-top:14px"><h3>${fmtD(sel,{weekday:'long',day:'numeric',month:'long'})}</h3>
-    <p>${r.c?chip(r.c)+' '+esc(CODES[r.c]||r.c):'<span class="mut">Nothing recorded</span>'}${r.src==='sheet'?' <span class="mut sm">(from the old attendance sheet)</span>':''}${r.src==='override'?` <span class="mut sm">(corrected by admin${r.note?': '+esc(r.note):''})</span>`:''}${r.missed?' <span class="mut sm">(times from an approved missed-entry request)</span>':''}</p>
+    <p>${r.c?chip(r.c)+' '+esc(CODES[r.c]||r.c):'<span class="mut">Nothing recorded</span>'}${r.src==='sheet'?' <span class="mut sm">(from the old attendance sheet)</span>':''}${r.src==='override'?` <span class="mut sm">(corrected by admin${r.note?': '+esc(r.note):''})</span>`:''}${r.missed?' <span class="mut sm">(times from an approved missed-entry request)</span>':''}${r.day?.editedBy?` <span class="mut sm">(times edited by ${esc(nameOf(r.day.editedBy))})</span>`:''}</p>
     ${r.inAt?`<p>${esc(sessText(r.sessions))} · <b>${r.worked} h worked</b>${r.sessions.length>1?` <span class="mut sm">(${r.sessions.length} sessions, breaks not counted)</span>`:''}</p>`:''}
     ${d?.agenda?`<div class="mut sm b">Agenda</div><div class="pre">${esc(d.agenda)}</div>`:''}
     ${d&&own&&d.inAt?`<label class="f" for="rep_${sel}">Work report</label><textarea id="rep_${sel}">${esc(d.report||'')}</textarea><div class="row" style="margin-top:6px"><button class="sm" data-a="saveReport" data-k="${sel}">Save work report</button></div>`:d?.report?`<div class="mut sm b" style="margin-top:8px">Work report</div><div class="pre">${esc(d.report)}</div>`:''}
-    ${own&&!r.inAt&&sel<=today&&sel>P().cutoff&&!offKind(sel)?`<div class="row" style="margin-top:10px"><button class="sm" data-a="newReq" data-t="missed" data-k="${sel}">Report a missed entry</button><button class="sm" data-a="newReq" data-t="leave" data-k="${sel}">Apply leave for this day</button></div>`:''}</div>`}
-  return `<div class="head"><div><h1>${own?'My attendance':esc(nameOf(uid))}</h1><p class="mut">${ymLabel(ym)}</p></div>
-   <div class="row"><button class="sm" data-a="myYm" data-v="${prevYm(ym)}">‹ ${ymLabel(prevYm(ym)).split(' ')[0]}</button><button class="sm" data-a="myYm" data-v="${todayKey().slice(0,7)}">This month</button><button class="sm" data-a="myYm" data-v="${nextYm(ym)}">${ymLabel(nextYm(ym)).split(' ')[0]} ›</button></div></div>
+    ${isAdmin()?`<div class="row" style="margin-top:10px"><button class="sm" data-a="ovr" data-u="${esc(uid)}" data-k="${sel}">Edit times or correct this day</button></div>`:''}
+    ${own&&!r.inAt&&sel<=today&&sel>P().cutoff&&!offKind(sel,uid)?`<div class="row" style="margin-top:10px"><button class="sm" data-a="newReq" data-t="missed" data-k="${sel}">Report a missed entry</button><button class="sm" data-a="newReq" data-t="leave" data-k="${sel}">Apply leave for this day</button></div>`:''}</div>`}
+  const navBtns=`<div class="row"><button class="sm" data-a="${NAV}" data-v="${prevYm(ym)}">‹ ${ymLabel(prevYm(ym)).split(' ')[0]}</button><button class="sm" data-a="${NAV}" data-v="${todayKey().slice(0,7)}">This month</button><button class="sm" data-a="${NAV}" data-v="${nextYm(ym)}">${ymLabel(nextYm(ym)).split(' ')[0]} ›</button></div>`;
+  return (o.noHead?'':`<div class="head"><div><h1>${own?'My attendance':esc(nameOf(uid))}</h1><p class="mut">${ymLabel(ym)}</p></div>${navBtns}</div>`)+`
+  ${o.noHead?`<div class="row" style="margin-bottom:4px"><h3>${ymLabel(ym)}</h3><span class="sp"></span>${navBtns}</div>`:''}
   <div class="kpis">${[['Present',s.P],['Leave (CL + EL)',s.CL+s.EL],['Comp off taken',s.CO],['Loss of pay',s.LOP],['Worked on off days',s.W],['Missing check-outs',s.miss],['Permissions',s.perm],['Hours',s.hours]].map(([l,v])=>`<div class="kpi"><b>${fmtN(v)}</b><span>${l}</span></div>`).join('')}</div>
   <div class="cal">${DOW.map(x=>`<div class="h">${x}</div>`).join('')}${cells}</div>${legend()}${det}`}
 function legend(){return `<div class="legend">${['P','CL','EL','CO','CHDL','L','A','HO','NH','RH','W','P?'].map(c=>`<span>${chip(c)} ${esc(CODES[c])}</span>`).join('')}</div>`}
@@ -557,11 +589,11 @@ function balanceTable(uid,ym){const rows=balances(uid,ym);const p=S.tById[uid]||
 /* ================= Requests ================= */
 function vRequests(){const mine=S.req.filter(r=>r.uid===S.uid).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   return `<div class="head"><div><h1>Requests</h1><p class="mut">Leave, half days, permissions, restricted holidays and missed entries. Each goes to ${esc(nameOf(approverFor(S.uid))||'your approver')} for approval.</p></div>
-  <div class="row">${Object.entries(REQ_TYPES).map(([t,l])=>`<button class="${t==='leave'?'pri':''}" data-a="newReq" data-t="${t}">${esc(l.replace(' (1–2 hours)',''))}</button>`).join('')}</div></div>
+  <div class="row">${Object.entries(REQ_TYPES).filter(([t])=>t!=='weekoff'||isFlex(S.uid)).map(([t,l])=>`<button class="${t==='leave'?'pri':''}" data-a="newReq" data-t="${t}">${esc(l.replace(' (1–2 hours)',''))}</button>`).join('')}</div></div>
   <div class="note sm">Permissions of 1–2 hours don’t count as leave. An approved half day uses 0.5 of your leave.</div>
   ${mine.length?`<div class="tw"><table><thead><tr><th>Type</th><th>When</th><th>Leave</th><th class="n">Days</th><th>Reason</th><th>Status</th><th>Approver’s note</th><th></th></tr></thead><tbody>
   ${mine.map(r=>`<tr><td>${esc(REQ_TYPES[r.type])}</td><td>${esc(reqWhen(r))}</td><td>${esc(r.leaveType||'')}</td><td class="n">${reqDays(r)?fmtN(reqDays(r)):''}</td><td class="clip" title="${esc(r.reason)}">${esc(r.reason)}</td><td>${statusPill(r.status)}${r.decidedBy?`<div class="mut sm">${esc(nameOf(r.decidedBy))}</div>`:''}</td><td>${esc(r.decisionNote||'')}</td>
-   <td>${r.status==='pending'?`<button class="sm" data-a="cancelReq" data-id="${r.id}">Cancel</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">No requests yet.</p>'}`}
+   <td>${r.status==='pending'||(r.type==='weekoff'&&r.status==='approved'&&r.date>=todayKey())?`<button class="sm" data-a="cancelReq" data-id="${r.id}">Cancel</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">No requests yet.</p>'}`}
 function reqForm(t,k){const today=todayKey();const yr=today.slice(0,4);const b=balNow(S.uid,today.slice(0,7));
   const rhDates=Object.entries(S.hol).filter(([d,h])=>h.kind==='restricted'&&d>=today).sort();
   const bal=`<div class="bal" style="margin:6px 0 4px"><div><b>${fmtN(b.left)}</b><span>CL + EL left this month</span></div><div><b>${fmtN(b.coLeft)}</b><span>Comp off available</span></div><div><b>${rhUsed(S.uid,yr)}/${P().rhAllowed}</b><span>Restricted holidays</span></div></div>`;
@@ -571,21 +603,25 @@ function reqForm(t,k){const today=todayKey();const yr=today.slice(0,4);const b=b
   if(t==='half')body=`${bal}<label class="f" for="rqDate">Date</label><input type="date" id="rqDate" value="${k||today}"><label class="f" for="rqHalf">Which half</label><select id="rqHalf"><option value="first">First half (morning)</option><option value="second">Second half (afternoon)</option></select>${lt('rqType',['CL','EL','LOP'])}`;
   if(t==='permission')body=`<label class="f" for="rqDate">Date</label><input type="date" id="rqDate" value="${k||today}"><div class="row"><div class="sp"><label class="f" for="rqFt">From</label><input type="time" id="rqFt" value="16:00"></div><div class="sp"><label class="f" for="rqTt">To</label><input type="time" id="rqTt" value="17:00"></div></div><p class="mut sm">Up to ${P().permMaxHours} hours. Doesn’t count as leave.</p>`;
   if(t==='rh')body=rhDates.length?`<label class="f" for="rqDate">Restricted holiday</label><select id="rqDate">${rhDates.map(([d,h])=>`<option value="${d}"${d===k?' selected':''}>${fmtDw(d)} – ${esc(h.name)}</option>`).join('')}</select><p class="mut sm">You can take ${P().rhAllowed} restricted holidays in a year; you have used or requested ${rhUsed(S.uid,yr)} in ${yr}.</p>`:`<div class="note warn">No restricted holidays are on the list yet. An admin adds them on the Holidays page.</div>`;
+  if(t==='weekoff')body=`<label class="f" for="rqDate">Your weekly off</label><input type="date" id="rqDate" value="${k||today}"><p class="mut sm">One day a week (Monday to Sunday). It counts as your holiday that day, and working Saturdays and Sundays is normal for you, so they don’t earn comp off.</p>`;
   if(t==='missed')body=`<label class="f" for="rqDate">Date</label><input type="date" id="rqDate" value="${k||addDays(today,-1)}" max="${today}"><label class="f">What did you miss?</label>
     <div class="row"><div class="sp"><label class="f" for="rqIn">Actual check-in <small>(leave blank if recorded)</small></label><input type="time" id="rqIn"></div><div class="sp"><label class="f" for="rqOut">Actual check-out <small>(leave blank if recorded)</small></label><input type="time" id="rqOut"></div></div>`;
   return `<h2>${esc(REQ_TYPES[t])}</h2>${body}<label class="f" for="rqReason">Reason${t==='rh'?' <small>(optional)</small>':''}</label><textarea id="rqReason" style="min-height:70px"></textarea>
-   <p class="mut sm">Goes to <b>${esc(nameOf(approverFor(S.uid))||'an admin')}</b> for approval.</p><div class="lerr" id="rqErr"></div>
+   ${t==='weekoff'?'':`<p class="mut sm">Goes to <b>${esc(nameOf(approverFor(S.uid))||'an admin')}</b> for approval.</p>`}<div class="lerr" id="rqErr"></div>
    <div class="ft"><button data-a="close">Cancel</button>${t==='rh'&&!rhDates.length?'':`<button class="pri" data-a="submitReq" data-t="${t}">Send request</button>`}</div>`}
 function openReq(t,k){S.ovCtx={kind:'req',t};openOv(reqForm(t,k));updCount()}
-function updCount(){const f=$('#rqFrom'),t=$('#rqTo'),c=$('#rqCount');if(!f||!c)return;if(t.value<f.value)t.value=f.value;const n=workingDaysBetween(f.value,t.value);c.textContent=`${n} working day${n===1?'':'s'} (Sundays, off Saturdays and holidays are not counted).`}
+function updCount(){const f=$('#rqFrom'),t=$('#rqTo'),c=$('#rqCount');if(!f||!c)return;if(t.value<f.value)t.value=f.value;const n=workingDaysBetween(f.value,t.value,S.uid);c.textContent=`${n} working day${n===1?'':'s'} (Sundays, off Saturdays and holidays are not counted).`}
 function collectReq(t){const v=id=>($('#'+id)?.value||'').trim();const today=todayKey();const r={type:t,uid:S.uid,name:S.me.name||'',dept:S.me.dept||'',reason:v('rqReason'),status:'pending',createdAt:TS};
-  if(t==='leave'){Object.assign(r,{from:v('rqFrom'),to:v('rqTo'),leaveType:v('rqType')});if(!r.from||!r.to)return 'Pick the dates.';if(r.to<r.from)return '“To” is before “From”.';if(!workingDaysBetween(r.from,r.to))return 'Those dates are all off days.';r.days=workingDaysBetween(r.from,r.to)}
-  else if(t==='half'){Object.assign(r,{date:v('rqDate'),half:v('rqHalf'),leaveType:v('rqType'),days:.5});if(!r.date)return 'Pick the date.';if(offKind(r.date))return 'That date is already an off day.'}
+  if(t==='leave'){Object.assign(r,{from:v('rqFrom'),to:v('rqTo'),leaveType:v('rqType')});if(!r.from||!r.to)return 'Pick the dates.';if(r.to<r.from)return '“To” is before “From”.';if(!workingDaysBetween(r.from,r.to,S.uid))return 'Those dates are all off days.';r.days=workingDaysBetween(r.from,r.to,S.uid)}
+  else if(t==='half'){Object.assign(r,{date:v('rqDate'),half:v('rqHalf'),leaveType:v('rqType'),days:.5});if(!r.date)return 'Pick the date.';if(offKind(r.date,S.uid))return 'That date is already an off day.'}
   else if(t==='permission'){Object.assign(r,{date:v('rqDate'),fromTime:v('rqFt'),toTime:v('rqTt')});if(!r.date||!r.fromTime||!r.toTime)return 'Fill in the date and times.';
     const h=(tsAt(r.date,r.toTime)-tsAt(r.date,r.fromTime))/36e5;if(h<=0)return '“To” must be after “From”.';if(h>num(P().permMaxHours,2))return `A permission can be up to ${P().permMaxHours} hours. Apply for a half day instead.`}
   else if(t==='rh'){r.date=v('rqDate');if(!r.date)return 'Pick a restricted holiday.';if(rhUsed(S.uid,r.date.slice(0,4))>=num(P().rhAllowed,5))return `You have already used or requested ${P().rhAllowed} restricted holidays this year.`}
+  else if(t==='weekoff'){r.date=v('rqDate');r.status='approved';if(!r.date)return 'Pick the day.';if(S.hol[r.date]&&S.hol[r.date].kind!=='restricted')return 'That day is already a holiday.';
+    const ws=weekStart(r.date);const dup=S.req.find(x=>x.uid===S.uid&&x.type==='weekoff'&&x.status==='approved'&&weekStart(x.date)===ws);if(dup)return `You already have a weekly off that week (${fmtDw(dup.date)}). Cancel it first to change the day.`;
+    if(S.days[S.uid+'_'+r.date]?.inAt)return 'You checked in that day.'}
   else if(t==='missed'){Object.assign(r,{date:v('rqDate'),inTime:v('rqIn'),outTime:v('rqOut')});if(!r.date)return 'Pick the date.';if(r.date>today)return 'You can’t report a missed entry for a future date.';if(!r.inTime&&!r.outTime)return 'Enter the check-in or check-out time you missed.';if(r.inTime&&r.outTime&&r.outTime<=r.inTime)return 'Check-out must be after check-in.'}
-  if(t!=='rh'&&!r.reason)return 'Add a reason.';
+  if(t!=='rh'&&t!=='weekoff'&&!r.reason)return 'Add a reason.';
   const clash=S.req.find(x=>x.uid===S.uid&&['pending','approved'].includes(x.status)&&x.type===t&&(x.date||x.from)===(r.date||r.from)&&t!=='permission');
   if(clash)return 'You already have a request of this type for that date.';
   return r}
@@ -647,20 +683,53 @@ function vRegister(){S.regYm=S.regYm||todayKey().slice(0,7);const ym=S.regYm;ens
   <div class="bar"><select data-a2="regDept"><option value="">All departments</option>${depts().map(d=>`<option${d===S.regDept?' selected':''}>${esc(d)}</option>`).join('')}</select><input type="search" id="regQ" placeholder="Search name" value="${esc(S.regQ)}" data-a2="regQ">
    <div class="tabs" style="margin:0;border:none"><button class="${S.regMode==='grid'?'on':''}" data-a="regMode" data-v="grid">Day by day</button><button class="${S.regMode==='bal'?'on':''}" data-a="regMode" data-v="bal">Leave balances</button></div></div>`;
   if(S.regMode==='bal'){const yr=ym.slice(0,4);return top+`<div class="tw"><table><thead><tr><th>Name</th><th>Department</th><th class="n">CL a month</th><th>Carry forward</th><th class="n">EL carried in</th><th class="n">CL used</th><th class="n">EL used</th><th class="n">Left</th><th class="n">Carry to ${ymLabel(nextYm(ym)).split(' ')[0]}</th><th class="n">CO earned</th><th class="n">CO used</th><th class="n">RH ${yr}</th><th class="n">Permissions</th><th class="n">LOP</th></tr></thead><tbody>
-    ${people.map(m=>{const b=balNow(m.id,ym);return `<tr class="click" data-a="person" data-u="${esc(m.id)}"><td><b>${esc(m.name)}</b></td><td>${esc(m.dept)}</td><td class="n">${fmtN(b.A)}</td><td>${m.carryForward===false?'No':'Yes'}</td><td class="n">${fmtN(b.open)}</td><td class="n">${fmtN(b.usedCL)}</td><td class="n">${fmtN(b.usedEL)}</td><td class="n${b.left<0?' b':''}"${b.left<0?' style="color:var(--red)"':''}>${fmtN(b.left)}</td><td class="n">${fmtN(b.carry)}</td><td class="n">${fmtN(b.coEarned)}</td><td class="n">${fmtN(b.coUsed)}</td><td class="n">${rhUsed(m.id,yr)}</td><td class="n">${b.perm}</td><td class="n">${fmtN(b.lop)}</td></tr>`}).join('')}</tbody></table></div>`}
+    ${people.map(m=>{const b=balNow(m.id,ym);return `<tr class="click" data-a="member" data-u="${esc(m.id)}"><td><b>${esc(m.name)}</b></td><td>${esc(m.dept)}</td><td class="n">${fmtN(b.A)}</td><td>${m.carryForward===false?'No':'Yes'}</td><td class="n">${fmtN(b.open)}</td><td class="n">${fmtN(b.usedCL)}</td><td class="n">${fmtN(b.usedEL)}</td><td class="n${b.left<0?' b':''}"${b.left<0?' style="color:var(--red)"':''}>${fmtN(b.left)}</td><td class="n">${fmtN(b.carry)}</td><td class="n">${fmtN(b.coEarned)}</td><td class="n">${fmtN(b.coUsed)}</td><td class="n">${rhUsed(m.id,yr)}</td><td class="n">${b.perm}</td><td class="n">${fmtN(b.lop)}</td></tr>`}).join('')}</tbody></table></div>`}
   const SUMS=[['P','P'],['CL','CL'],['EL','EL'],['CO','CO'],['Half days','half'],['RH','RH'],['Holidays','hol'],['LOP','LOP'],['Absent','A'],['Off-day work','W'],['No check-out','miss'],['Hours','hours'],['Days payable','payable'],['EL carry','carry']];
   return top+`<div class="tw"><table class="reg${ed?' ed':''}"><thead><tr><th class="nm">Name</th>${days.map(k=>{const o=offKind(k);return `<th class="${o?'wk':''}${k===today?' td':''}" title="${esc(S.hol[k]?.name||'')}">${kp(k).d}<br><span class="sm">${DOW[dowOf(k)][0]}</span></th>`}).join('')}${SUMS.map(([l])=>`<th class="n">${l}</th>`).join('')}</tr></thead><tbody>
   ${people.map(m=>{const s=monthSum(m.id,ym);const b=balNow(m.id,ym);s.hol=s.HO+s.NH+s.FH;s.carry=b.carry;
-    return `<tr><td class="nm"><a href="#" data-a="person" data-u="${esc(m.id)}"><b>${esc(m.name)}</b></a><div class="mut sm">${esc(m.dept)}</div></td>${days.map(k=>{const r=dayCode(m.id,k);return `<td class="cell${r.src==='override'?' ov':''}" ${ed?`data-a="ovr" data-u="${esc(m.id)}" data-k="${k}"`:`data-a="showDay" data-u="${esc(m.id)}" data-k="${k}"`} title="${esc(fmtD(k)+(r.c?' · '+(CODES[r.c]||r.c):'')+(r.inAt?' · '+fmtT(r.inAt)+(r.outAt?'–'+fmtT(r.outAt):''):'')+(r.note?' · '+r.note:''))}">${r.c?chip(r.c):''}</td>`}).join('')}
+    return `<tr><td class="nm"><a href="#" data-a="member" data-u="${esc(m.id)}"><b>${esc(m.name)}</b></a><div class="mut sm">${esc(m.dept)}</div></td>${days.map(k=>{const r=dayCode(m.id,k);return `<td class="cell${r.src==='override'?' ov':''}" ${ed?`data-a="ovr" data-u="${esc(m.id)}" data-k="${k}"`:`data-a="showDay" data-u="${esc(m.id)}" data-k="${k}"`} title="${esc(fmtD(k)+(r.c?' · '+(CODES[r.c]||r.c):'')+(r.inAt?' · '+fmtT(r.inAt)+(r.outAt?'–'+fmtT(r.outAt):''):'')+(r.note?' · '+r.note:''))}">${r.c?chip(r.c):''}</td>`}).join('')}
     ${SUMS.map(([,f])=>`<td class="s n">${fmtN(s[f]||0)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>${legend()}
   <p class="mut sm">${ed?'Click a cell to correct a day (for example a missed check-out). Corrections show with an orange underline.':'Click a cell to see the agenda and work report.'} LOP = leave without pay + unpaid half days + days absent without leave.</p>`}
+const hhmm=ms=>new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false}).format(ms);
+const tsRow=(i,a,b)=>`<div class="row ts" style="margin-top:6px"><span class="b" style="width:22px">${i}</span><label class="sm">In <input type="time" class="tsIn" value="${a}" style="width:auto"></label><label class="sm">Out <input type="time" class="tsOut" value="${b}" style="width:auto"></label></div>`;
 function ovrForm(uid,k){const r=dayCode(uid,k);const o=S.ovr[uid+'_'+k];S.ovCtx={kind:'ovr',uid,k};
-  openOv(`<h2>Correct ${esc(nameOf(uid))}</h2><p class="mut">${fmtD(k,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}. Now: ${r.c?chip(r.c)+' '+esc(CODES[r.c]||r.c):'nothing'}${r.inAt?' · '+fmtT(r.inAt)+(r.outAt?'–'+fmtT(r.outAt):''):''}</p>
+  openOv(`<h2>Edit day · ${esc(nameOf(uid))}</h2><p class="mut">${fmtD(k,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}. Now: ${r.c?chip(r.c)+' '+esc(CODES[r.c]||r.c):'nothing'}${r.inAt?' · '+fmtT(r.inAt)+(r.outAt?'–'+fmtT(r.outAt):''):''}</p>
   ${r.day?.agenda?`<div class="mut sm b">Agenda</div><div class="pre sm">${esc(r.day.agenda)}</div>`:''}${r.day?.report?`<div class="mut sm b">Work report</div><div class="pre sm">${esc(r.day.report)}</div>`:''}
+  <div class="card" style="box-shadow:none;background:var(--soft);padding:14px;margin-top:12px"><h3>Check-in and check-out times</h3>
+   <p class="mut sm" style="margin:4px 0 8px">Change the times or add a session. Leave a check-out empty if they are still working.</p>
+   <div id="tsRows">${(()=>{const L=sessOf(r.day);const rows=L.length?L:[[null,null]];return rows.map(([a,b2],i)=>tsRow(i+1,a?hhmm(a):'',b2?hhmm(b2):'')).join('')})()}</div>
+   <div class="row" style="margin-top:8px"><button class="sm" data-a="tsAdd">Add a session</button><span class="sp"></span><button class="sm pri" data-a="saveTimes">Save times</button></div></div>
   <label class="f" for="ovCode">Count this day as</label><select id="ovCode"><option value="">— no correction (use the records) —</option>${OVERRIDE_CODES.map(c=>`<option value="${c}"${o?.code===c?' selected':''}>${c} – ${esc(CODES[c])}</option>`).join('')}</select>
   <label class="f" for="ovNote">Note</label><input type="text" id="ovNote" value="${esc(o?.note||'')}" placeholder="e.g. forgot to check out, confirmed with HOD">
   <p class="mut sm">A correction overrides check-ins, requests and the old sheet for this day. Leave corrections (CL, EL, CO, half days) count against the balance.</p>
   <div class="ft"><button data-a="close">Cancel</button><button data-a="showDay" data-u="${esc(uid)}" data-k="${k}">View day</button><button class="pri" data-a="saveOvr">Save</button></div>`)}
+
+/* ================= Members ================= */
+function vMembers(){if(S.memberId&&S.tById[S.memberId])return vMember(S.memberId);
+  const k=todayKey(),ym=k.slice(0,7);ensureMonth(ym);let ppl=S.team.filter(m=>S.memAll?true:m.active!==false);
+  if(S.memDept)ppl=ppl.filter(m=>m.dept===S.memDept);if(S.memQ){const q=S.memQ.toLowerCase();ppl=ppl.filter(m=>(m.name+' '+m.id+' '+m.dept).toLowerCase().includes(q))}
+  return `<div class="head"><div><h1>Members</h1><p class="mut">${ppl.length} people · ${ymLabel(ym)} so far. Open anyone to see their calendar, hours, work reports, leave and requests.</p></div></div>
+  <div class="bar"><select data-a2="memDept"><option value="">All departments</option>${depts().map(d=>`<option${d===S.memDept?' selected':''}>${esc(d)}</option>`).join('')}</select>
+   <input type="search" id="memQ" placeholder="Search name or email" value="${esc(S.memQ||'')}" data-a2="memQ" style="max-width:280px"><label class="ck"><input type="checkbox" data-a2="memAll"${S.memAll?' checked':''}> Include people who left</label></div>
+  <div class="mgrid">${ppl.map(m=>{const s=monthSum(m.id,ym),b=balNow(m.id,ym),st=teamStatus(m.id,k);const pr=S.req.filter(r=>r.uid===m.id&&r.status==='pending').length;
+    return `<button class="mcard" data-a="member" data-u="${esc(m.id)}"><div class="mtop"><span class="av p-${st[0]}">${esc(initials(m.name))}</span><span class="mi"><b>${esc(m.name)}</b><small>${esc(m.dept||'')} · ${esc(ROLES[m.role]||'Member')}</small></span></div>
+     <div class="row" style="gap:6px"><span class="pill ${st[2]}">${esc(st[1])}</span>${m.active===false?'<span class="pill s-can">Left</span>':''}${pr?`<span class="pill s-pend">${pr} request${pr>1?'s':''} waiting</span>`:''}${s.repPending?`<span class="pill s-no">${s.repPending} report${s.repPending>1?'s':''} missing</span>`:''}</div>
+     <div class="mstats"><div><b>${fmtN(s.P)}</b><span>present</span></div><div><b>${fmtN(s.hours)}</b><span>hours</span></div><div><b>${fmtN(b.total)}</b><span>leave left</span></div><div><b>${fmtN(s.LOP)}</b><span>LOP</span></div></div></button>`}).join('')||'<p class="mut">Nobody matches.</p>'}</div>`}
+function vMember(uid){const m=S.tById[uid];S.memYm=S.memYm||todayKey().slice(0,7);const ym=S.memYm;ensureMonth(ym);const tab=S.memTab||'overview';const k=todayKey();const st=teamStatus(uid,k);
+  const reqs=S.req.filter(r=>r.uid===uid).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));const b=balNow(uid,ym);
+  const days=monthDays(ym).filter(d=>S.days[uid+'_'+d]||dayCode(uid,d).c);
+  let body='';
+  if(tab==='overview')body=calendarFor(uid,ym,false,{nav:'memYm',noHead:true})+balanceTable(uid,ym);
+  if(tab==='reports'){const rows=monthDays(ym).map(d=>[d,dayCode(uid,d)]).filter(([d,r])=>r.day&&r.day.inAt).reverse();
+    body=`<div class="row" style="margin-bottom:10px"><h3>Work reports · ${ymLabel(ym)}</h3><span class="sp"></span><button class="sm" data-a="memYm" data-v="${prevYm(ym)}">‹</button><button class="sm" data-a="memYm" data-v="${nextYm(ym)}">›</button></div>
+    ${rows.length?`<div class="tw"><table><thead><tr><th>Day</th><th>Sessions</th><th class="n">Hours</th><th>Agenda</th><th>Work report</th><th>Added</th></tr></thead><tbody>${rows.map(([d,r])=>{const late=r.day.reportAt&&new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(r.day.reportAt)>d;
+      return `<tr><td class="b" style="white-space:nowrap">${fmtDw(d)}</td><td class="sm">${esc(sessText(r.sessions))}</td><td class="n">${r.worked??''}</td><td class="pre sm" style="max-width:260px">${esc(r.day.agenda||'')}</td><td class="pre sm" style="max-width:340px">${r.day.report?esc(r.day.report):'<span class="pill s-no">Missing</span>'}</td><td class="sm">${r.day.reportAt?fmtTs(r.day.reportAt)+(late?' <span class="pill s-pend">late</span>':''):''}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="mut">No check-ins in the app this month. Days before '+fmtD(P().cutoff)+' come from the old sheet and have no reports.</p>'}`}
+  if(tab==='requests')body=reqs.length?`<div class="tw"><table><thead><tr><th>Type</th><th>When</th><th>Leave</th><th class="n">Days</th><th>Reason</th><th>Status</th><th>Note</th></tr></thead><tbody>${reqs.map(r=>`<tr><td>${esc(REQ_TYPES[r.type])}</td><td>${esc(reqWhen(r))}</td><td>${esc(r.leaveType||'')}</td><td class="n">${reqDays(r)?fmtN(reqDays(r)):''}</td><td class="pre" style="max-width:280px">${esc(r.reason)}</td><td>${statusPill(r.status)}${r.decidedBy?`<div class="mut sm">${esc(nameOf(r.decidedBy))}</div>`:''}</td><td>${esc(r.decisionNote||'')}${r.status==='pending'&&canDecide(r)?`<div class="row" style="margin-top:4px"><button class="ok sm" data-a="decide" data-v="approved" data-id="${r.id}">Approve</button><button class="dan sm" data-a="decide" data-v="rejected" data-id="${r.id}">Reject</button></div><input type="text" id="dn_${r.id}" placeholder="Note" style="margin-top:6px">`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">No requests yet.</p>';
+  return `<div class="head"><div class="row" style="gap:16px;align-items:center"><span class="bigav p-${st[0]}">${esc(initials(m.name))}</span><div><p class="mut" style="margin:0 0 4px"><a href="#members" data-a="memBack" style="color:#ffd27a">‹ All members</a></p><h1>${esc(m.name)}</h1>
+    <p class="mut">${esc(m.dept||'')} · ${esc(ROLES[m.role]||'Member')} · ${esc(uid)} · approver ${esc(nameOf(approverFor(uid))||'—')}</p></div></div>
+   <div class="row"><span class="pill ${st[2]}">${esc(st[1])}</span>${isAdmin()?`<button data-a="person" data-u="${esc(uid)}">Edit person</button>`:''}</div></div>
+  <div class="kpis">${[['Leave available',b.total,'lv'],['Present in '+MON[+ym.slice(5)-1],monthSum(uid,ym).P,'out'],['Hours in '+MON[+ym.slice(5)-1],monthSum(uid,ym).hours,'in'],['Reports missing',monthSum(uid,ym).repPending,'no'],['Requests waiting',reqs.filter(r=>r.status==='pending').length,'off']].map(([l,v,f])=>`<div class="kpi k-${f}"><b>${fmtN(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>
+  <div class="tabs">${[['overview','Calendar and leave'],['reports','Work reports'],['requests','Requests ('+reqs.length+')']].map(([v,l])=>`<button class="${tab===v?'on':''}" data-a="memTab" data-v="${v}">${l}</button>`).join('')}</div>${body}`}
 
 /* ================= Holidays ================= */
 function vHolidays(){const yr=S.holYear||todayKey().slice(0,4);const list=Object.entries(S.hol).filter(([d])=>d.startsWith(yr)).sort(([a],[b])=>a.localeCompare(b));
@@ -702,6 +771,7 @@ function personForm(uid){if(!isAdmin()){if(uid){S.mySel=null;openOv(calendarFor(
   <div class="row"><div class="sp"><label class="f" for="pAdjYm">Set the EL balance at the start of <small>(optional)</small></label><input type="month" id="pAdjYm" value="${esc(m.adjYm||'')}"></div>
   <div class="sp"><label class="f" for="pAdjN">EL on that date</label><input type="number" id="pAdjN" step="0.5" value="${esc(m.adjN??'')}"></div><div class="sp"><label class="f" for="pAdjCO">Comp off on that date</label><input type="number" id="pAdjCO" step="0.5" value="${esc(m.adjCO??'')}"></div></div>
   <p class="mut sm">Normally not needed: the import takes HR’s “CF to …” figures from the sheet. Use this only to correct a balance; it replaces the carried-forward figures for that month.</p>
+  <label class="f" for="pWO">Weekly off</label><select id="pWO"><option value="">Sundays and the ${(P().offSaturdays||[]).map(n=>['','1st','2nd','3rd','4th','5th'][n]).join(' and ')} Saturdays (standard)</option><option value="flex"${m.weeklyOff==='flex'?' selected':''}>One day a week of their choice (e.g. Sana) – weekends are working days</option></select>
   <label class="ck" style="margin-top:12px"><input type="checkbox" id="pCF"${m.carryForward===false?'':' checked'}> Unused leave carries forward as EL</label>
   <label class="f" for="pSheet">Names in the old attendance sheet <small>(comma separated, used by the import)</small></label><input type="text" id="pSheet" value="${esc((m.sheetNames||[]).join(', '))}">
   <label class="ck" style="margin-top:12px"><input type="checkbox" id="pAct"${m.active===false?'':' checked'}> Currently working</label>
@@ -772,9 +842,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
     return run(()=>B.update(`days/${uid}_${k}`,up),rp?'Checked out with your work report.':'Checked out. Add your work report when you can.').finally(()=>b.disabled=false)}
   if(a==='saveAgenda'){const ag=($('#agenda')?.value||'').trim();return run(()=>B.update(`days/${uid}_${k}`,{agenda:ag}),'Agenda saved.')}
   if(a==='saveReport'){const kk=D.k;const t=$('#rep_'+kk);const v=(t?.value||'').trim();if(!v)return toast('Write the work report first.',true);t.dataset.fresh='1';return run(()=>B.update(`days/${uid}_${kk}`,{report:v,reportAt:TS}),'Work report saved.')}
+  if(a==='forgotSend'){const t=$('#fo_'+D.k)?.value;if(!t)return toast('Enter the time you finished.',true);const d=S.days[uid+'_'+D.k];const L=sessOf(d);if(tsAt(D.k,t)<=L[L.length-1][0])return toast('That’s before your last check-in.',true);
+    b.disabled=true;return run(()=>B.add('requests',{type:'missed',uid,name:S.me.name||'',dept:S.me.dept||'',date:D.k,outTime:t,reason:'Forgot to check out',status:'pending',createdAt:TS}),'Sent for approval.').finally(()=>b.disabled=false)}
   if(a==='newReq')return openReq(D.t,D.k);
   if(a==='submitReq'){const r=collectReq(D.t);if(typeof r==='string'){$('#rqErr').textContent=r;return}b.disabled=true;
-    try{await B.add('requests',r);closeOv();toast('Request sent.')}catch(err){$('#rqErr').textContent=errMsg(err);b.disabled=false}return}
+    try{await B.add('requests',r);closeOv();toast(r.type==='weekoff'?'Weekly off set.':'Request sent.')}catch(err){$('#rqErr').textContent=errMsg(err);b.disabled=false}return}
   if(a==='cancelReq')return run(()=>B.update('requests/'+D.id,{status:'cancelled'}),'Request cancelled.');
   if(a==='decide'){const note=($('#dn_'+D.id)?.value||'').trim();if(D.v==='rejected'&&!note)return toast('Add a note saying why it was rejected.',true);b.disabled=true;
     return run(()=>B.update('requests/'+D.id,{status:D.v,decidedBy:uid,decidedAt:TS,decisionNote:note}),D.v==='approved'?'Approved.':'Rejected.').finally(()=>b.disabled=false)}
@@ -788,15 +860,27 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   if(a==='regYm'){S.regYm=D.v;return render()}
   if(a==='regMode'){S.regMode=D.v;return render()}
   if(a==='ovr')return ovrForm(D.u,D.k);
+  if(a==='tsAdd'){const n=$$('#tsRows .ts').length;if(n>=MAXS)return toast('Up to '+MAXS+' sessions a day.',true);$('#tsRows').insertAdjacentHTML('beforeend',tsRow(n+1,'',''));return}
+  if(a==='saveTimes'){const{uid:u,k:kk}=S.ovCtx;const rows=$$('#tsRows .ts').map(r=>[r.querySelector('.tsIn').value,r.querySelector('.tsOut').value]).filter(([x,y])=>x||y);
+    if(!rows.length)return toast('Enter at least one check-in time.',true);
+    for(let i=0;i<rows.length;i++){const[x,y]=rows[i];if(!x)return toast('Session '+(i+1)+' needs a check-in time.',true);if(y&&y<=x)return toast('Session '+(i+1)+': check-out must be after check-in.',true);if(!y&&i<rows.length-1)return toast('Only the last session can be left open.',true);if(i&&x<rows[i-1][1])return toast('Session '+(i+1)+' starts before the previous one ends.',true)}
+    const d=S.days[u+'_'+kk]||{};const doc={uid:u,date:kk,ymd:ymdOf(kk),dept:d.dept||S.tById[u]?.dept||'',name:d.name||S.tById[u]?.name||'',agenda:d.agenda||'',n:rows.length,editedBy:uid,editedAt:TS};
+    if(d.report){doc.report=d.report;doc.reportAt=d.reportAt}
+    rows.forEach(([x,y],i)=>{doc['i'+(i+1)]=tsAt(kk,x);if(y)doc['o'+(i+1)]=tsAt(kk,y)});doc.inAt=doc.i1;const last=rows[rows.length-1];if(last[1])doc.outAt=tsAt(kk,last[1]);
+    await run(()=>B.set('days/'+u+'_'+kk,doc),'Times saved.');return closeOv()}
   if(a==='saveOvr'){const{uid:u,k:kk}=S.ovCtx;const code=$('#ovCode').value,note=$('#ovNote').value.trim();const id=`overrides/${u}_${kk}`;
     await run(()=>code?B.set(id,{uid:u,date:kk,code,note,by:uid,at:TS}):B.del(id),code?'Day corrected.':'Correction removed.');return closeOv()}
   if(a==='export')return run(exportRegister);
   if(a==='person'){return personForm(D.u)}
+  if(a==='member'){e.preventDefault();closeOv();S.memberId=D.u;S.memTab='overview';S.mySel=null;if(S.route!=='members'){location.hash='members';S.route='members'}window.scrollTo(0,0);return render()}
+  if(a==='memBack'){e.preventDefault();S.memberId=null;return render()}
+  if(a==='memTab'){S.memTab=D.v;return render()}
+  if(a==='memYm'){S.memYm=D.v;S.mySel=null;return render()}
   if(a==='viewPerson'){closeOv();S.setupTab='people';const u=D.u;openOv(calendarFor(u,todayKey().slice(0,7),false).replace(/data-a="(myYm|pickDay)"/g,'data-x="$1"')+balanceTable(u,todayKey().slice(0,7))+'<div class="ft"><button class="pri" data-a="close">Close</button></div>');$('#ovc').style.maxWidth='980px';return}
   if(a==='personSave'){const v=id=>$('#'+id).value.trim();const id=(S.ovCtx.uid||v('pEmail')).toLowerCase();
     if(!/^[^@\s]+@edubrisk\.com$/.test(id)){$('#pErr').textContent='Enter an @edubrisk.com email.';return}if(!v('pName')){$('#pErr').textContent='Enter the name.';return}
     if(!S.ovCtx.uid&&S.tById[id]){$('#pErr').textContent='This person is already on the list.';return}
-    const cl=v('pCL');const doc={name:v('pName'),dept:v('pDept'),role:v('pRole'),approverId:v('pAppr'),monthlyCL:cl===''?null:Number(cl),carryForward:$('#pCF').checked,startYm:v('pStart'),adjYm:v('pAdjYm'),adjN:v('pAdjN')===''?null:Number(v('pAdjN')),adjCO:v('pAdjCO')===''?null:Number(v('pAdjCO')),sheetNames:v('pSheet').split(',').map(x=>x.trim()).filter(Boolean),active:$('#pAct').checked,email:id};
+    const cl=v('pCL');const doc={name:v('pName'),dept:v('pDept'),role:v('pRole'),approverId:v('pAppr'),monthlyCL:cl===''?null:Number(cl),carryForward:$('#pCF').checked,startYm:v('pStart'),adjYm:v('pAdjYm'),adjN:v('pAdjN')===''?null:Number(v('pAdjN')),adjCO:v('pAdjCO')===''?null:Number(v('pAdjCO')),weeklyOff:v('pWO'),sheetNames:v('pSheet').split(',').map(x=>x.trim()).filter(Boolean),active:$('#pAct').checked,email:id};
     if(id===uid&&doc.role!=='admin'){$('#pErr').textContent='You can’t remove your own admin role.';return}
     await run(()=>B.set('team/'+id,doc,true),'Saved.');return closeOv()}
   if(a==='peopleCsv'){const t=S.team.filter(m=>m.active!==false).map(m=>[m.name,m.id,m.dept].join('\t')).join('\n');try{await navigator.clipboard.writeText(t);toast('Copied '+S.team.filter(m=>m.active!==false).length+' people (name, email, department).')}catch(err){openOv(`<h2>People currently working</h2><textarea style="min-height:300px">${esc(t)}</textarea><div class="ft"><button data-a="close">Close</button></div>`)}return}
@@ -831,8 +915,10 @@ document.addEventListener('change',async e=>{const t=e.target;const a=t.dataset.
   if(a==='teamDept'){S.teamDept=t.value;return render()}
   if(a==='regYm'){if(t.value)S.regYm=t.value;return render()}
   if(a==='regDept'){S.regDept=t.value;return render()}
-  if(a==='holYear'){S.holYear=t.value;return render()}});
-document.addEventListener('input',e=>{if(e.target.dataset.a2==='regQ'){S.regQ=e.target.value;render()}});
+  if(a==='holYear'){S.holYear=t.value;return render()}
+  if(a==='memDept'){S.memDept=t.value;return render()}
+  if(a==='memAll'){S.memAll=t.checked;return render()}});
+document.addEventListener('input',e=>{if(e.target.dataset.a2==='regQ'){S.regQ=e.target.value;render()}if(e.target.dataset.a2==='memQ'){S.memQ=e.target.value;render()}});
 
 /* ================= theme ================= */
 let ebTheme=null;try{ebTheme=localStorage.getItem('ebTheme')}catch(e){}
