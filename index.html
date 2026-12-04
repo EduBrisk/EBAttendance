@@ -550,7 +550,7 @@ function vToday(){const k=todayKey(),uid=S.uid,me=S.me;const d=S.days[uid+'_'+k]
     <div class="row" style="margin:10px 0 4px">${st}${myPend.length?`<a class="pill s-pend" href="#requests">${myPend.length} request${myPend.length>1?'s':''} waiting</a>`:''}</div>
     ${weekStrip(uid)}</div>
    <div class="hero-r" id="sunBox">${sunArc(d,k)}</div></div></section>
-  <div class="grid g2 lift"><div class="grid" style="align-content:start">${forgotCard}${woCard}<div class="card"><h3 style="margin-bottom:4px">Your day</h3>${nudge}${box}</div></div>
+  <div class="grid g2 lift"><div class="grid" style="align-content:start">${forgotCard}${woCard}<div class="card"><div class="row" style="margin-bottom:4px"><h3>Your day</h3><span class="sp"></span>${d&&d.inAt&&isAdmin()?`<button class="sm" data-a="ovr" data-u="${esc(uid)}" data-k="${k}">Edit times</button>`:''}</div>${nudge}${box}</div></div>
   <div class="grid" style="align-content:start">
    <div class="card">${wallet(uid,ym)}
     <div class="mini-stats"><div><b>${s.P}</b><span>days present in ${MON[+ym.slice(5)-1]}</span></div><div><b>${rhUsed(uid,yr)}/${P().rhAllowed}</b><span>restricted holidays</span></div>${nextHol?`<div><b>${fmtD(nextHol[0],{day:'numeric',month:'short'})}</b><span>next holiday · ${esc(nextHol[1].name)}</span></div>`:''}</div>
