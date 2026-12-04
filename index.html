@@ -532,7 +532,7 @@ function vToday(){const k=todayKey(),uid=S.uid,me=S.me;const d=S.days[uid+'_'+k]
       <div class="row" style="margin-top:8px"><button data-a="saveReport" data-k="${k}">Save work report</button></div>`}
   const pend=Object.values(S.days).filter(x=>x.uid===uid&&x.date<k&&x.inAt&&!x.report).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
   const forgot=Object.values(S.days).filter(x=>x.uid===uid&&x.date<k&&x.inAt&&!sessOf(x).slice(-1)[0][1]&&!S.req.some(q=>q.uid===uid&&q.type==='missed'&&q.date===x.date&&['pending','approved'].includes(q.status))).sort((a,b)=>b.date.localeCompare(a.date));
-  const forgotCard=forgot.length?`<div class="card forgot"><h3>You didn’t check out ${forgot.length>1?'on '+forgot.length+' days':'on '+fmtDw(forgot[0].date)}</h3><p class="mut sm">Tell us when you finished. It goes to your approver, and the day is counted once it’s approved.</p>
+  const forgotCard=forgot.length?`<div class="card forgot"><h3>You didn’t check out ${forgot.length>1?'on '+forgot.length+' days':'on '+fmtDw(forgot[0].date)}</h3><p class="mut sm">Tell us when you finished. The day is counted once it’s approved.</p>
     ${forgot.slice(0,5).map(x=>{const L=sessOf(x);const st=L[L.length-1][0];const guess=x.reportAt&&x.reportAt>st?new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false}).format(x.reportAt):'';
       return `<div class="fg"><b>${fmtDw(x.date)}</b><span class="mut sm">checked in ${fmtT(st)}</span><label class="sm b" for="fo_${x.date}">Finished at</label><input type="time" id="fo_${x.date}" value="${guess}" style="width:auto"><button class="sm pri" data-a="forgotSend" data-k="${x.date}">Send</button></div>`}).join('')}</div>`:'';
   let woCard='';if(isFlex(uid)){const ws=weekStart(k);const wo=S.req.find(x=>x.uid===uid&&x.type==='weekoff'&&x.status==='approved'&&weekStart(x.date)===ws);
@@ -581,18 +581,18 @@ function calendarFor(uid,ym,own,o={}){const NAV=o.nav||'myYm';const days=monthDa
   <div class="cal">${DOW.map(x=>`<div class="h">${x}</div>`).join('')}${cells}</div>${legend()}${det}`}
 function legend(){return `<div class="legend">${['P','CL','EL','CO','CHDL','L','A','HO','NH','RH','W','P?'].map(c=>`<span>${chip(c)} ${esc(CODES[c])}</span>`).join('')}</div>`}
 function balanceTable(uid,ym){const rows=balances(uid,ym);const p=S.tById[uid]||{};
-  return `<div class="card" style="margin-top:16px"><h3>Leave balance, financial year from ${ymLabel(fyStartOf(ym))}</h3>
-  <p class="mut sm">${fmtN(num(p.monthlyCL,P().monthlyCL))} CL a month. ${p.carryForward===false?'Unused leave does not carry forward.':`Unused leave carries forward as EL (up to ${P().elCap}), and resets on 31 March.`} Half days count as 0.5.</p>
+  return `<div class="card" style="margin-top:16px"><h3>Leave balance, month by month</h3>
+  <p class="mut sm">${fmtN(num(p.monthlyCL,P().monthlyCL))} CL a month. ${p.carryForward===false?'Unused leave does not carry forward.':`Unused leave carries forward as EL (up to ${P().elCap}).`} Half days count as 0.5.</p>
   <div class="tw" style="max-height:none"><table><thead><tr><th>Month</th><th class="n">CL this month</th><th class="n">EL carried in</th><th class="n">CL used</th><th class="n">EL used</th><th class="n">Left</th><th class="n">Carried to next month</th><th class="n">CO earned</th><th class="n">CO used</th><th class="n">LOP</th></tr></thead>
   <tbody>${rows.map(r=>`<tr><td>${ymLabel(r.ym)}</td><td class="n">${fmtN(r.A)}</td><td class="n">${fmtN(r.open)}</td><td class="n">${fmtN(r.usedCL)}</td><td class="n">${fmtN(r.usedEL)}</td><td class="n${r.left<0?' b" style="color:var(--red)':''}">${fmtN(r.left)}</td><td class="n">${fmtN(r.carry)}</td><td class="n">${fmtN(r.coEarned)}</td><td class="n">${fmtN(r.coUsed)}</td><td class="n">${fmtN(r.lop)}</td></tr>`).join('')}</tbody></table></div></div>`}
 
 /* ================= Requests ================= */
 function vRequests(){const mine=S.req.filter(r=>r.uid===S.uid).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-  return `<div class="head"><div><h1>Requests</h1><p class="mut">Leave, half days, permissions, restricted holidays and missed entries. Each goes to ${esc(nameOf(approverFor(S.uid))||'your approver')} for approval.</p></div>
+  return `<div class="head"><div><h1>Requests</h1><p class="mut">Leave, half days, permissions, restricted holidays and missed entries.</p></div>
   <div class="row">${Object.entries(REQ_TYPES).filter(([t])=>t!=='weekoff'||isFlex(S.uid)).map(([t,l])=>`<button class="${t==='leave'?'pri':''}" data-a="newReq" data-t="${t}">${esc(l.replace(' (1–2 hours)',''))}</button>`).join('')}</div></div>
   <div class="note sm">Permissions of 1–2 hours don’t count as leave. An approved half day uses 0.5 of your leave.</div>
-  ${mine.length?`<div class="tw"><table><thead><tr><th>Type</th><th>When</th><th>Leave</th><th class="n">Days</th><th>Reason</th><th>Status</th><th>Approver’s note</th><th></th></tr></thead><tbody>
-  ${mine.map(r=>`<tr><td>${esc(REQ_TYPES[r.type])}</td><td>${esc(reqWhen(r))}</td><td>${esc(r.leaveType||'')}</td><td class="n">${reqDays(r)?fmtN(reqDays(r)):''}</td><td class="clip" title="${esc(r.reason)}">${esc(r.reason)}</td><td>${statusPill(r.status)}${r.decidedBy?`<div class="mut sm">${esc(nameOf(r.decidedBy))}</div>`:''}</td><td>${esc(r.decisionNote||'')}</td>
+  ${mine.length?`<div class="tw"><table><thead><tr><th>Type</th><th>When</th><th>Leave</th><th class="n">Days</th><th>Reason</th><th>Status</th><th>Note</th><th></th></tr></thead><tbody>
+  ${mine.map(r=>`<tr><td>${esc(REQ_TYPES[r.type])}</td><td>${esc(reqWhen(r))}</td><td>${esc(r.leaveType||'')}</td><td class="n">${reqDays(r)?fmtN(reqDays(r)):''}</td><td class="clip" title="${esc(r.reason)}">${esc(r.reason)}</td><td>${statusPill(r.status)}${r.decidedBy&&seesAll()?`<div class="mut sm">${esc(nameOf(r.decidedBy))}</div>`:''}</td><td>${esc(r.decisionNote||'')}</td>
    <td>${r.status==='pending'||(r.type==='weekoff'&&r.status==='approved'&&r.date>=todayKey())?`<button class="sm" data-a="cancelReq" data-id="${r.id}">Cancel</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">No requests yet.</p>'}`}
 function reqForm(t,k){const today=todayKey();const yr=today.slice(0,4);const b=balNow(S.uid,today.slice(0,7));
   const rhDates=Object.entries(S.hol).filter(([d,h])=>h.kind==='restricted'&&d>=today).sort();
@@ -607,7 +607,7 @@ function reqForm(t,k){const today=todayKey();const yr=today.slice(0,4);const b=b
   if(t==='missed')body=`<label class="f" for="rqDate">Date</label><input type="date" id="rqDate" value="${k||addDays(today,-1)}" max="${today}"><label class="f">What did you miss?</label>
     <div class="row"><div class="sp"><label class="f" for="rqIn">Actual check-in <small>(leave blank if recorded)</small></label><input type="time" id="rqIn"></div><div class="sp"><label class="f" for="rqOut">Actual check-out <small>(leave blank if recorded)</small></label><input type="time" id="rqOut"></div></div>`;
   return `<h2>${esc(REQ_TYPES[t])}</h2>${body}<label class="f" for="rqReason">Reason${t==='rh'?' <small>(optional)</small>':''}</label><textarea id="rqReason" style="min-height:70px"></textarea>
-   ${t==='weekoff'?'':`<p class="mut sm">Goes to <b>${esc(nameOf(approverFor(S.uid))||'an admin')}</b> for approval.</p>`}<div class="lerr" id="rqErr"></div>
+   ${t==='weekoff'?'':`<p class="mut sm">Your request will be sent for approval.</p>`}<div class="lerr" id="rqErr"></div>
    <div class="ft"><button data-a="close">Cancel</button>${t==='rh'&&!rhDates.length?'':`<button class="pri" data-a="submitReq" data-t="${t}">Send request</button>`}</div>`}
 function openReq(t,k){S.ovCtx={kind:'req',t};openOv(reqForm(t,k));updCount()}
 function updCount(){const f=$('#rqFrom'),t=$('#rqTo'),c=$('#rqCount');if(!f||!c)return;if(t.value<f.value)t.value=f.value;const n=workingDaysBetween(f.value,t.value,S.uid);c.textContent=`${n} working day${n===1?'':'s'} (Sundays, off Saturdays and holidays are not counted).`}
