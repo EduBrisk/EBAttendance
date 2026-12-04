@@ -853,9 +853,10 @@ function loginScreen(kind,extra){document.body.classList.add('out');const c=$('#
 $('#login').addEventListener('click',async e=>{const b=e.target.closest('[data-l]');if(!b)return;const a=b.dataset.l;
   if(a==='in'){b.disabled=true;try{await S.B.signIn()}catch(err){const m=['auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(err?.code)?'':err?.code==='auth/unauthorized-domain'?'This web address isn’t authorised for sign-in yet. Add it in Firebase → Authentication → Settings → Authorised domains.':'Sign-in didn’t work: '+(err?.message||err);loginScreen('in',m)}}
   else if(a==='out')await S.B.signOut();
-  else if(a==='seed'){b.disabled=true;b.textContent='Loading…';try{await seedAll();location.reload()}catch(err){$('#lerr').textContent='Couldn’t load: '+errMsg(err)+' Check that the Firestore rules are published.';b.disabled=false;b.textContent='Try again'}}});
+  else if(a==='seed'){b.disabled=true;b.textContent='Loading…';try{await seedAll();location.reload()}catch(err){$('#lerr').textContent=err?.code==='permission-denied'?'Firestore refused the write. Publish the latest firestore.rules (Firestore → Rules → paste → Publish), wait a minute, then try again.':'Couldn’t load: '+(err?.message||err);b.disabled=false;b.textContent='Try again'}}});
 async function seedAll(){const w=[];for(const[email,name,dept,role,sheetNames,extra]of SEED_TEAM)w.push(['team/'+email,{email,name,dept,role,approverId:'',sheetNames,active:true,...(extra||{})}]);
-  w.push(['settings/policy',{...POLICY_DEF}]);for(const[d,name,kind]of SEED_HOLIDAYS)w.push(['holidays/'+d,{date:d,name,kind,source:'sheet'}]);await S.B.batchSet(w)}
+  w.push(['settings/policy',{...POLICY_DEF}]);await S.B.batchSet(w);
+  try{await S.B.batchSet(SEED_HOLIDAYS.map(([d,name,kind])=>['holidays/'+d,{date:d,name,kind,source:'sheet'}]))}catch(e){console.warn('Holidays not loaded; add them from the Holidays page.',e)}}
 
 /* ================= boot ================= */
 let unsubs=[];const stopAll=()=>{unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];subMonths.clear()};
