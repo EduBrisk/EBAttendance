@@ -258,6 +258,9 @@ button.lnk{background:none;border:none;box-shadow:none;color:var(--red);padding:
 @media(min-width:901px) and (max-width:1450px){nav{order:3;flex-basis:100%;flex-wrap:wrap;overflow:visible}.appn{display:flex}nav a{padding:7px 12px;font-size:14px}}
 @media(max-width:900px){nav{flex-wrap:wrap;overflow:visible}}
 @media(max-width:1450px){.tb{flex-wrap:wrap;row-gap:8px}nav{order:3;flex-basis:100%;padding-bottom:6px}}
+/* never hide menu items: wrap instead of scrolling, at any width or browser zoom */
+@media(min-width:901px){.appn{display:none}nav{flex-wrap:wrap;overflow:visible;min-width:0;row-gap:4px}}
+@media(min-width:1451px){.tb{max-width:1720px}nav{flex:1 1 0}}
 
 </style>
 </head>
@@ -761,7 +764,11 @@ function vApprovals(){const ro=!canApprove();const mine=S.req.filter(r=>r.type!=
     ${tab==='pending'?(!canDecide(r)?`<td>${statusPill('pending')}<div class="mut sm">${r.uid===S.uid?'Your own request – another approver decides':(onlyApproverOf(r.uid)||r.uid==='finance@edubrisk.com')?'Only '+esc(onlyApproverOf(r.uid)?nameOf(onlyApproverOf(r.uid)):'Saiju sir')+' can approve this':'Waiting for Diya, Saiju sir or Swapna'}</div></td>`:`<td style="min-width:220px"><input type="text" id="dn_${r.id}" placeholder="Note (optional)" style="margin-bottom:6px"><div class="row"><button class="ok sm" data-a="decide" data-v="approved" data-id="${r.id}">Approve</button><button class="dan sm" data-a="decide" data-v="rejected" data-id="${r.id}">Reject</button></div></td>`)
      :`<td>${statusPill(r.status)}<div class="mut sm">${esc(nameOf(r.decidedBy))} ${fmtTs(r.decidedAt)}</div>${r.decisionNote?`<div class="sm">${esc(r.decisionNote)}</div>`:''}${canDecide(r)&&r.status!=='pending'?`<div class="row" style="margin-top:6px"><button class="sm" data-a="reopen" data-id="${r.id}">Move back to waiting</button>${r.status==='approved'?`<button class="sm" data-a="revoke" data-id="${r.id}">Cancel this approval</button>`:''}</div>`:''}</td>`}</tr>`};
   const list=tab==='pending'?pend:done.slice(0,80);
+  const wrong=S.req.filter(r=>r.status!=='pending'&&r.decidedBy&&r.decidedBy!==r.uid&&!mayDecideFor(r.decidedBy,r.uid));
+  const wrongNote=wrong.length&&(isAdmin()||canApprove())?`<div class="note warn"><b>${wrong.length} request${wrong.length>1?'s were':' was'} decided by someone who can’t approve:</b> ${wrong.map(r=>esc(nameOf(r.uid))+' ('+esc(REQ_TYPES[r.type])+', by '+esc(nameOf(r.decidedBy))+')').join(', ')}.
+    <div class="row" style="margin-top:8px"><button class="sm pri" data-a="reopenWrong">Move ${wrong.length>1?'them':'it'} back to waiting</button></div>${S.reopenErr?`<div class="sm" style="margin-top:6px;color:var(--red)">Firebase refused the change: ${esc(S.reopenErr)}. Check that the latest firestore.rules are published, then reload the page. Diya or Swapna can also click “Move back to waiting” on each one in the Decided tab.</div>`:''}</div>`:'';
   return `<div class="head"><div><h1>Approvals</h1><p class="mut">${ro?'View only. Requests are approved by Diya, Saiju sir or Swapna.':'You can approve or reject requests except your own. Diya’s requests are approved by Saiju sir.'}</p></div></div>
+  ${wrongNote}
   <div class="tabs"><button class="${tab==='pending'?'on':''}" data-a="apprTab" data-v="pending">Waiting (${pend.length})</button><button class="${tab==='done'?'on':''}" data-a="apprTab" data-v="done">Decided</button></div>
   ${list.length?`<div class="tw"><table><thead><tr><th>Person</th><th>Request</th><th>When</th><th class="n">Days</th><th>Reason</th><th>Balance</th><th>${tab==='pending'?'Decision':'Status'}</th></tr></thead><tbody>${list.map(row).join('')}</tbody></table></div>`:`<p class="mut">${tab==='pending'?'Nothing waiting. ':'No decisions yet.'}</p>`}`}
 
@@ -1006,6 +1013,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   if(a==='decide'){const note=($('#dn_'+D.id)?.value||'').trim();if(D.v==='rejected'&&!note)return toast('Add a note saying why it was rejected.',true);b.disabled=true;
     return run(()=>B.update('requests/'+D.id,{status:D.v,decidedBy:uid,decidedAt:TS,decisionNote:note}),D.v==='approved'?'Approved.':'Rejected.').finally(()=>b.disabled=false)}
   if(a==='revoke'){if(!confirmInline(b,'Cancel approval?'))return;return run(()=>B.update('requests/'+D.id,{status:'cancelled',decidedBy:uid,decidedAt:TS,decisionNote:'Approval cancelled by admin'}),'Approval cancelled.')}
+  if(a==='reopenWrong'){const wrong=S.req.filter(r=>r.status!=='pending'&&r.decidedBy&&r.decidedBy!==r.uid&&!mayDecideFor(r.decidedBy,r.uid));b.disabled=true;let n=0;S.reopenErr='';
+    for(const r of wrong){try{await B.update('requests/'+r.id,{status:'pending',decidedBy:'',decidedAt:null,decisionNote:''});n++}catch(e){S.reopenErr=(e.code||'')+' '+(e.message||String(e))}}
+    b.disabled=false;if(n)toast(n+' moved back to waiting.');return render()}
   if(a==='reopen'){if(!confirmInline(b,'Move back?'))return;return run(()=>B.update('requests/'+D.id,{status:'pending',decidedBy:'',decidedAt:null,decisionNote:''}),'Moved back to waiting.')}
   if(a==='apprTab'){S.apprTab=D.v;return render()}
   if(a==='myYm'){S.myYm=D.v;S.mySel=null;return render()}
@@ -1152,7 +1162,8 @@ let fixing=false;async function fixUp(){if(fixing||S.viewAs||!S.loaded.team||!S.
   for(const id of ['ashly.s@edubrisk.com','fousia.s@edubrisk.com','sameer.m@edubrisk.com'])if(T[id]&&!T[id].leftSet)want(id,{active:false,leftSet:true});
   const reopen=S.req.filter(r=>r.status!=='pending'&&r.decidedBy&&r.decidedBy!==r.uid&&!mayDecideFor(r.decidedBy,r.uid));
   if(!ops.length&&!reopen.length)return;fixing=true;
-  let n=0;for(const r of reopen){try{await B.update('requests/'+r.id,{status:'pending',decidedBy:'',decidedAt:null,decisionNote:''});n++}catch(e){console.warn('reopen',r.id,e)}}
+  let n=0,fail=null;for(const r of reopen){try{await B.update('requests/'+r.id,{status:'pending',decidedBy:'',decidedAt:null,decisionNote:''});n++}catch(e){fail=e;console.warn('reopen',r.id,e)}}
+  if(fail&&!S._reopenWarned){S._reopenWarned=true;S.reopenErr=(fail.code||'')+' '+(fail.message||String(fail));render()}
   for(const [p,d] of ops){try{await B.set(p,d,true)}catch(e){console.warn('fixUp',p,e)}}
   if(n)toast(n+' request'+(n>1?'s':'')+' decided by someone who can’t approve moved back to waiting.');setTimeout(()=>fixing=false,5000)}
 function startApp(){const B=S.B,uid=S.uid;document.body.classList.remove('out');const h=location.hash.slice(1);if(h)S.route=h;
