@@ -244,6 +244,13 @@ main>.viewbar+.head,main>.viewbar+.hero{margin-top:0}
 th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--accent)}th.sortable .arr{margin-left:5px;font-size:10px;opacity:.45}th.sortable.on .arr{opacity:1;color:var(--accent)}
 .baltab td{vertical-align:middle}.balbig{display:inline-block;min-width:52px;text-align:center;font-size:20px;font-weight:900;padding:4px 10px;border-radius:12px;background:var(--violetbg);color:var(--violet)}
 .balbig.zero{background:var(--redbg);color:var(--red)}
+/* hourly team */
+.hent{white-space:pre-line;padding:6px 0;border-bottom:1px dashed var(--line,#e7e1d6)}.hent:last-child{border-bottom:none}
+.hlist{margin:0 0 10px;padding:4px 12px;border-radius:12px;background:var(--soft,rgba(0,0,0,.03))}
+.htab td{vertical-align:top}.nowrap{white-space:nowrap}
+.pill.sp-mini{font-size:11px;padding:1px 8px;vertical-align:middle}
+button.lnk{background:none;border:none;box-shadow:none;color:var(--red);padding:0 4px;min-height:0;font-size:12px;text-decoration:underline;cursor:pointer}
+.hstat{display:flex;gap:28px;align-items:flex-end;color:#fff;padding:10px 4px}.hstat div{display:flex;flex-direction:column}.hstat b{font-size:46px;line-height:1;font-weight:900;color:#ffd27a}.hstat span{opacity:.8;font-weight:700;font-size:13px;margin-top:4px}
 
 </style>
 </head>
@@ -317,7 +324,7 @@ const TS='__SERVER_TIME__'; // replaced by Firestore serverTimestamp() in the ad
 
 /* ================= constants ================= */
 const BOOTSTRAPS=['alvin.j@edubrisk.com','arwa.f@edubrisk.com','finance@edubrisk.com'];
-const ROLES={admin:'Admin',hr:'HR / viewer',approver:'Approver',member:'Member'};
+const ROLES={leadership:'Leadership team (no attendance)',admin:'Admin',hr:'HR / viewer',member:'Member'};
 const POLICY_DEF={monthlyCL:1,elCap:5,fyStartMonth:4,offSaturdays:[2,4],rhAllowed:5,publicTarget:10,permMaxHours:2,defaultApprover:'swapna.c@edubrisk.com',cutoff:'2026-12-04',balanceStart:'2026-01',resetFrom:'2027-04',coCarry:true,dayHours:8};
 const LEAVE_TYPES={CL:'Casual leave (CL)',EL:'Eligible leave, carried forward (EL)',CO:'Compensatory off (CO)',LOP:'Loss of pay (LOP)'};
 const HALF_CODE={CL:'CHDL',EL:'EHDL',LOP:'HDL'};
@@ -340,7 +347,7 @@ const SEED_TEAM=[
  ["sana.n@edubrisk.com","Sana Nazrin","Customer Engagement","member",["Sana Nazrin","Sana"],{weeklyOff:"flex"}],
  ["ashly.s@edubrisk.com","Ashly Sara Jose","Customer Engagement","member",["Ashly Sara Jose","Ashly Sara"],{active:false}],
  ["johncy.g@edubrisk.com","Johncy George","Customer Engagement","member",["Johncy George","Johncy"]],
- ["krishnadas@edubrisk.com","Krishnadas Saiju","Leadership","hr",[]],
+ ["krishnadas@edubrisk.com","Krishnadas Saiju","Leadership","leadership",[]],
  ["finance@edubrisk.com","Diya Elizabeth","Finance","admin",["Diya Elizabeth","Diya"]],
  ["anjaly.u@edubrisk.com","Anjaly U","Mathematics","member",["Anjaly Unnikuttan","Anjaly"]],
  ["vandana.k@edubrisk.com","Vandana Konduru","Mathematics","member",["Vandana"]],
@@ -349,7 +356,7 @@ const SEED_TEAM=[
  ["reena.t@edubrisk.com","Reena Tomar","Physics","member",["Reena"]],
  ["monika.a@edubrisk.com","Monika Arora","Chemistry","member",["Monika"]],
  ["aritra.b@edubrisk.com","Aritra Biswas","Biology","member",["Aritra"]],
- ["swapna.c@edubrisk.com","Swapna C","English","approver",[]],
+ ["swapna.c@edubrisk.com","Swapna C","Leadership","leadership",[]],
  ["mamta.sagar@edubrisk.com","Mamta Sagar","English & Social Science","member",["Mamta Sagar","Mamta"]],
  ["ludia.mm@edubrisk.com","Ludia Mariam Mathew","English","member",["Ludia Mariam","Ludia"]],
  ["kala.p@edubrisk.com","Kala Padmanabhan","Hindi","member",["Kala"]],
@@ -374,18 +381,23 @@ const SEED_HOLIDAYS=[["2026-01-01","New Year’s Day","national"],["2026-01-26",
  ["2026-09-04","Janmashtami","festival"],["2026-10-02","Gandhi Jayanthi","national"],["2026-10-20","Dussehra / Vijayadasami","festival"],["2026-11-08","Diwali","festival"],["2026-12-25","Christmas","festival"]];
 /* ================= state ================= */
 const S={B:null,user:null,uid:null,me:null,team:[],tById:{},policy:{...POLICY_DEF},hol:{},days:{},req:[],ri:{},ovr:{},legacy:{},
-  route:'today',loaded:{},regYm:null,regDept:'',regQ:'',regMode:'grid',teamDay:null,teamDept:'',teamF:'',myYm:null,mySel:null,setupTab:'people',holYear:null,imp:null,reqDraft:null,apprTab:'pending',memo:new Map()};
+  route:'today',loaded:{},regYm:null,regDept:'',regQ:'',regMode:'grid',teamDay:null,teamDept:'',teamF:'',myYm:null,mySel:null,setupTab:'people',holYear:null,imp:null,reqDraft:null,apprTab:'pending',memo:new Map(),hlog:{}};
 const P=()=>S.policy;
 const role=()=>S.me?.role||'member';
-const isAdmin=()=>role()==='admin';
-const seesAll=()=>['admin','hr','approver'].includes(role());
-// Leave approvers: only Diya, Saiju (Krishnadas) and Swapna (also anyone given the Approver role). They can decide anyone's request except their own.
-const LEAVE_APPROVERS=['finance@edubrisk.com','krishnadas@edubrisk.com','swapna.c@edubrisk.com'];
-const canApprove=()=>!S.viewAs&&(LEAVE_APPROVERS.includes(S.uid)||role()==='approver');
-const canDecide=r=>canApprove()&&r.uid!==S.uid;
-const seesApprovals=()=>canApprove()||isAdmin()||(S.viewAs&&(LEAVE_APPROVERS.includes(S.uid)||role()==='approver'||role()==='admin'));
+const isLead=m=>(m||{}).role==='leadership';
+const isAdmin=()=>['admin','leadership'].includes(role());
+const seesAll=()=>['admin','leadership','hr','approver'].includes(role());
+// Leave approvers: only Diya, Saiju sir and Swapna (Diya and Swapna fixed; anyone else needs "Can approve leave" ticked in Setup → People).
+// A person with "onlyApprover" set (Diya → Saiju sir) can be approved only by that person. Nobody approves their own request.
+const FIXED_APPROVERS=['finance@edubrisk.com','swapna.c@edubrisk.com'];
+const isApproverId=id=>!!id&&(FIXED_APPROVERS.includes(id)||S.tById[id]?.canApprove===true);
+const onlyApproverOf=uid=>S.tById[uid]?.onlyApprover||'';
+const mayDecideFor=(me,uid)=>isApproverId(me)&&uid!==me&&(onlyApproverOf(uid)?onlyApproverOf(uid)===me:uid!=='finance@edubrisk.com');
+const canApprove=()=>!S.viewAs&&isApproverId(S.uid);
+const canDecide=r=>canApprove()&&mayDecideFor(S.uid,r.uid);
+const seesApprovals=()=>isApproverId(S.uid)||isAdmin();
 const nameOf=id=>S.tById[id]?.name||id||'';
-const activeTeam=()=>S.team.filter(m=>m.active!==false);
+const activeTeam=()=>S.team.filter(m=>m.active!==false&&!isLead(m)&&!isHourly(m));
 const depts=()=>uniq(S.team.map(m=>m.dept).filter(Boolean)).sort();
 
 /* ================= the rules engine ================= */
@@ -471,41 +483,41 @@ const statusPill=s=>`<span class="pill ${({pending:'s-pend',approved:'s-ok',reje
 
 /* ================= View as (admins) ================= */
 // An admin sees the app exactly as another person does. Nothing can be saved while viewing.
-const realAdmin=()=>S.realMe?.role==='admin';
+const realAdmin=()=>['admin','leadership'].includes(S.realMe?.role);
 function enterView(uid){if(!realAdmin()||!S.tById[uid])return;if(uid===S.realUid)return exitView();
   if(!S.viewAs)S.Breal=S.B;
   const block=()=>Promise.reject(new Error('You’re viewing as '+nameOf(uid)+'. Nothing can be saved while you’re viewing. Click “Back to my view”.'));
   S.B={...S.Breal,set:block,update:block,add:block,del:block,batchSet:block};
   if(S.viewUnsub)try{S.viewUnsub()}catch(e){}
   S.viewAs=uid;S.uid=uid;S.me=S.tById[uid];S.mySel=null;S.myYm=null;S.memberId=null;
-  S.viewUnsub=S.Breal.listen({col:'days',where:[['uid','==',uid]]},docs=>{for(const d of docs)S.days[d.id]=d;render()},()=>{});
-  S.route='today';location.hash='today';window.scrollTo(0,0);render()}
+  {const u1=S.Breal.listen({col:'days',where:[['uid','==',uid]]},docs=>{for(const d of docs)S.days[d.id]=d;render()},()=>{});const u2=S.Breal.listen({col:'hlog',where:[['uid','==',uid]]},docs=>{for(const d of docs)S.hlog[d.id]=d;render()},()=>{});S.viewUnsub=()=>{u1();u2()}}
+  S.route=isLead(S.me)?'team':'today';location.hash=S.route;window.scrollTo(0,0);render()}
 function exitView(){if(S.viewUnsub)try{S.viewUnsub()}catch(e){}S.viewUnsub=null;if(S.Breal)S.B=S.Breal;S.viewAs=null;S.uid=S.realUid;S.me=S.tById[S.realUid]||S.realMe;S.mySel=null;S.myYm=null;S.memberId=null;render()}
 const roleDept=m=>[ROLES[m.role]||'Member',m.dept].filter(Boolean).join(' · ');
 
 /* ================= UI scaffolding ================= */
 function toast(m,err){const t=$('#toast');t.textContent=m;t.className='on'+(err?' err':'');clearTimeout(toast._t);toast._t=setTimeout(()=>t.className='',err?6000:2600)}
 const errMsg=e=>e?.code==='permission-denied'?'That wasn’t allowed. Check your role, or that your computer clock is right (check-in uses the server time).':(e?.message||String(e));
-async function run(fn,ok){try{await fn();if(ok)toast(ok)}catch(e){console.error(e);toast(errMsg(e),true)}}
+async function run(fn,ok){try{await fn();if(ok)toast(ok);return true}catch(e){console.error(e);toast(errMsg(e),true);return false}}
 function openOv(html){$('#ovc').innerHTML=html;$('#ov').classList.add('on');setTimeout(()=>$('#ovc input,#ovc select,#ovc textarea')?.focus(),30)}
 function closeOv(){$('#ov').classList.remove('on');$('#ovc').innerHTML='';S.ovCtx=null}
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))closeOv()});
 
-function navItems(){const n=[['today','Today'],['mine','My attendance'],['requests','Requests']];
+function navItems(){const n=isLead(S.me)?[]:isHourly(S.me)?[['today','Today'],['hours','My hours']]:[['today','Today'],['mine','My attendance'],['requests','Requests']];
   if(seesApprovals()){const c=canApprove()?S.req.filter(r=>r.status==='pending'&&canDecide(r)).length:0;n.push(['approvals','Approvals',c])}
-  if(seesAll())n.push(['team','Who’s in'],['register','Team attendance'],['members','Members']);
+  if(seesAll())n.push(['team','Who’s in'],['register','Team attendance'],['members','Members'],['hourly','Hourly team']);
   n.push(['holidays','Holidays']);if(isAdmin())n.push(['setup','Setup']);return n}
-function drawTop(){const n=navItems();if(!n.some(x=>x[0]===S.route))S.route='today';
+function drawTop(){const n=navItems();if(!n.some(x=>x[0]===S.route))S.route=n.some(x=>x[0]==='team')&&isLead(S.me)?'team':n[0][0];
   $('#nav').innerHTML=n.map(([id,l,c])=>`<a href="#${id}" class="${S.route===id?'on':''}">${esc(l)}${c?`<span class="bdg">${c}</span>`:''}</a>`).join('');
   const me=S.realMe||S.me;$('#meBtn').innerHTML=`<span class="av">${esc(initials(me?.name||S.realUid))}</span><span class="nm">${esc((me?.name||S.realUid||'').split(' ')[0])}</span>`;
   const va=$('#viewAs');if(va){if(!realAdmin()){va.hidden=true}else{va.hidden=false;va.classList.toggle('on',!!S.viewAs);
-    va.innerHTML=`<option value="">${S.viewAs?'Back to my view':'View as…'}</option>`+activeTeam().filter(m=>m.id!==S.realUid).map(m=>`<option value="${esc(m.id)}"${m.id===S.viewAs?' selected':''}>${esc(m.name)} · ${esc(roleDept(m))}</option>`).join('')}}}
+    va.innerHTML=`<option value="">${S.viewAs?'Back to my view':'View as…'}</option>`+S.team.filter(m=>m.active!==false&&!isLead(m)&&m.id!==S.realUid).map(m=>`<option value="${esc(m.id)}"${m.id===S.viewAs?' selected':''}>${esc(m.name)} · ${esc(roleDept(m))}</option>`).join('')}}}
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==S.route){if(h==='members')S.memberId=null;S.route=h;render()}});
 let rT=0;function render(){cancelAnimationFrame(rT);rT=requestAnimationFrame(render_)}
 function render_(){if(!S.me)return;S.memo=new Map();drawTop();const m=$('#main');
   if(!S.loaded.team||!S.loaded.own){m.innerHTML='<div class="spinner"></div>';return}
-  const V={members:vMembers,today:vToday,mine:vMine,requests:vRequests,approvals:vApprovals,team:vTeam,register:vRegister,holidays:vHolidays,setup:vSetup}[S.route]||vToday;
+  const V={hours:vHours,hourly:vHourly,members:vMembers,today:isHourly(S.me)?vTodayH:vToday,mine:vMine,requests:vRequests,approvals:vApprovals,team:vTeam,register:vRegister,holidays:vHolidays,setup:vSetup}[S.route]||(isHourly(S.me)?vTodayH:vToday);
   const ae=document.activeElement,aid=ae&&ae.id,sel=aid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
   const keep={};$$('textarea[id],input[type=text][id],input[type=search][id]',m).forEach(x=>keep[x.id]=x.value);
   m.innerHTML=(S.viewAs?`<div class="viewbar"><span>Viewing the app as <b>${esc(S.me?.name||S.uid)}</b> · ${esc(roleDept(S.me||{}))}. This is exactly what they see. Nothing can be saved while you’re viewing.</span><button class="sm" data-a="exitView">Back to my view</button></div>`:'')+(S.err?`<div class="note err">${esc(S.err)}</div>`:'')+V();
@@ -585,6 +597,86 @@ function vToday(){const k=todayKey(),uid=S.uid,me=S.me;const d=S.days[uid+'_'+k]
    ${teamCard}</div></div>`}
 const fmtN=n=>Number.isInteger(n)?String(n):(Math.round(n*10)/10).toString();
 
+/* ================= Hourly team ================= */
+// People paid by the hour (Johncy from Nov 2026, Meezon, Resmi): they check in and out and keep a work log.
+// No leave, no absent days; they are kept out of Who's in, Team attendance, leave balances and Members.
+const isHourly=(m,ym)=>!!m&&m.kind==='hourly'&&(!ym||ym>=(m.hourlyFrom||'0000-00'));
+const hlogOf=(uid,k)=>S.hlog[uid+'_'+k];
+const hm2m=s=>{const[h,m]=String(s).split(':').map(Number);return h*60+(m||0)};
+function entryH(e){if(typeof e.hours==='number')return e.hours;if(!e.from||!e.to)return 0;const a=hm2m(e.from);let b=hm2m(e.to);if(b<=a)b+=24*60;const d=b-a;return d>0&&d<=16*60?d/60:0}
+// Hours for a day: check-in sessions if any; otherwise the hours from the old sheet; otherwise the from–to times in the work log.
+function hDay(uid,k){const d=S.days[uid+'_'+k];const L=sessOf(d);const g=hlogOf(uid,k);const ents=g?.entries||[];let h=0,src='';
+  if(L.length){h=workedH(L,k);src='app'}else if(g&&typeof g.hours==='number'){h=g.hours;src='sheet'}else if(ents.length){h=ents.reduce((t,e)=>t+entryH(e),0);src='log'}
+  return{d,L,ents,g,h:Math.round(h*100)/100,src}}
+function hMonth(uid,ym){const rows=[];for(const k of monthDays(ym)){const x=hDay(uid,k);if(x.L.length||x.ents.length||x.h)rows.push({k,...x})}
+  return{rows,h:Math.round(rows.reduce((t,r)=>t+r.h,0)*100)/100,days:rows.filter(r=>r.h>0||r.ents.length).length}}
+const subH=new Set();
+function ensureHMonth(ym){if(!S.B||subH.has(ym)||!(realAdmin()||seesAll()))return;subH.add(ym);const ds=monthDays(ym);
+  unsubs.push((S.Breal||S.B).listen({col:'hlog',where:[['ymd','>=',ymdOf(ds[0])],['ymd','<=',ymdOf(ds[ds.length-1])]]},docs=>{for(const k in S.hlog)if(S.hlog[k].date?.startsWith(ym)&&S.hlog[k].uid!==S.realUid)delete S.hlog[k];for(const d of docs)S.hlog[d.id]=d;render()},()=>{}));
+  if(seesAll())ensureMonth(ym)}
+const ymNav=(f,ym)=>`<div class="row"><button class="sm" data-a="setYm" data-f="${f}" data-v="${prevYm(ym)}">‹</button><input type="month" value="${ym}" data-a2="setYm" data-f="${f}" style="width:auto"><button class="sm" data-a="setYm" data-f="${f}" data-v="${nextYm(ym)}">›</button></div>`;
+const entHtml=(e,del)=>`<div class="hent"><b>${esc(e.task||e.detail||'—')}</b>${e.school?` · <span class="mut">${esc(e.school)}</span>`:''}${e.from?` <span class="mut sm">${esc(e.from)}${e.to?'–'+esc(e.to):''}</span>`:''}${e.status?` <span class="pill sp-mini">${esc(e.status)}</span>`:''}${e.task&&e.detail?`<div class="mut">${esc(e.detail)}</div>`:''}${e.remarks?`<div>${esc(e.remarks)}</div>`:''}${del||''}</div>`;
+function hTable(uid,ym,edit){const M=hMonth(uid,ym);if(!M.rows.length)return `<div class="card"><p class="mut">No hours in ${ymLabel(ym)} yet.</p></div>`;
+  return `<div class="tw"><table class="htab"><thead><tr><th>Date</th><th>Time</th><th>Work done</th><th class="n">Hours</th></tr></thead><tbody>
+  ${M.rows.slice().reverse().map(r=>`<tr><td class="nowrap"><b>${fmtDw(r.k)}</b>${r.src==='sheet'?'<div class="mut sm">from the old sheet</div>':''}</td>
+   <td class="sm nowrap">${r.L.length?r.L.map(([a,b])=>fmtT(a)+' – '+(b?fmtT(b):'now')).join('<br>'):r.ents.filter(e=>e.from).map(e=>esc(e.from)+(e.to?' – '+esc(e.to):'')).join('<br>')}</td>
+   <td class="sm">${r.ents.map((e,i)=>entHtml(e,edit&&r.g?.source!=='sheet'?` <button class="sm lnk" data-a="hDel" data-k="${r.k}" data-i="${i}">Remove</button>`:'')).join('')||(r.d?.agenda?esc(r.d.agenda):'<span class="mut">No work log</span>')}</td>
+   <td class="n"><b>${fmtN(r.h)}</b></td></tr>`).join('')}</tbody>
+  <tfoot><tr><td colspan="3"><b>${M.days} days</b></td><td class="n"><b>${fmtN(M.h)} h</b></td></tr></tfoot></table></div>`}
+function hLogCard(uid){const t=todayKey();const k=S.hLogDate&&S.hLogDate<=t?S.hLogDate:t;const x=hDay(uid,k);const sheet=x.g?.source==='sheet';
+  return `<div class="card"><div class="row"><h3>Work log</h3><span class="sp"></span><input type="date" value="${k}" max="${t}" data-a2="hLogDate" style="width:auto"></div>
+  <p class="mut sm" style="margin:6px 0 10px">Add each task you worked on. On a day you didn’t check in, add the from and to times so the hours count.</p>
+  ${x.ents.length?`<div class="hlist">${x.ents.map((e,i)=>entHtml(e,sheet?'':` <button class="sm lnk" data-a="hDel" data-k="${k}" data-i="${i}">Remove</button>`)).join('')}</div>`:''}
+  ${sheet?'<p class="mut sm">This day came from your old sheet and can’t be changed here.</p>':`
+  <label class="f" for="hTask">Task</label><textarea id="hTask" style="min-height:60px" placeholder="e.g. Upload Gr 8 ch 5 questions"></textarea>
+  <div class="row"><div class="sp"><label class="f" for="hSchool">School / subject</label><input type="text" id="hSchool"></div>
+   <div><label class="f" for="hFrom">From</label><input type="time" id="hFrom" style="width:auto"></div><div><label class="f" for="hTo">To</label><input type="time" id="hTo" style="width:auto"></div>
+   <div><label class="f" for="hStatus">Status</label><select id="hStatus" style="width:auto"><option>Completed</option><option>In progress</option><option>Yet to start</option></select></div></div>
+  <label class="f" for="hRem">Remarks <small>what you completed, how many questions…</small></label><input type="text" id="hRem">
+  <div class="row" style="margin-top:12px"><button class="pri" data-a="hAdd" data-k="${k}">Add to work log</button><span class="mut sm">${fmtDw(k)}: <b>${fmtN(x.h)} h</b></span></div>`}</div>`}
+function vTodayH(){const k=todayKey(),uid=S.uid,me=S.me;ensureHMonth(k.slice(0,7));const d=S.days[uid+'_'+k];const yk=addDays(k,-1);const yd=S.days[uid+'_'+yk];
+  const p=istParts();const hi=p.h<12?'Good morning':p.h<17?'Good afternoon':'Good evening';
+  const L=sessOf(d);const n=L.length;const open=n&&!L[n-1][1];const YL=sessOf(yd);const yOpen=YL.length&&!YL[YL.length-1][1];
+  const st=open?'<span class="pill s-in">Working now</span>':n?'<span class="pill s-out">Checked out</span>':'<span class="pill s-no">Not checked in</span>';
+  const ym=k.slice(0,7),M=hMonth(uid,ym);
+  const yCard=yOpen?`<div class="card forgot"><h3>You’re still checked in from ${fmtDw(yk)}</h3><p class="mut sm" style="margin:6px 0 10px">You checked in at ${fmtT(YL[YL.length-1][0])}. If you worked past midnight, check out now.</p><button class="pri" data-a="hOutY" data-k="${yk}">Check out</button></div>`:'';
+  const box=!n?`<label class="f" for="agenda">What you’ll work on <small>optional</small></label><textarea id="agenda" placeholder="1. …"></textarea>
+    <div class="row" style="margin-top:14px"><button class="pri big" data-a="checkin"><span class="dot-live"></span>Check in</button><span class="mut sm">Time is taken from the server clock.</span></div>`
+   :`<div class="times"><div><span>First in</span><b>${fmtT(L[0][0])}</b></div><div><span>${open?'Now':'Last out'}</span><b>${open?'working':fmtT(L[n-1][1])}</b></div><div><span>Hours today</span><b>${fmtN(workedH(L,k))}</b></div></div>
+    ${n>1||!open?`<div class="sessions">${L.map(([x,y],i)=>`<span class="ses${y?'':' live'}"><b>${i+1}</b>${fmtT(x)} – ${y?fmtT(y):'now'}</span>`).join('<i class="gap" title="Break – not counted">break</i>')}</div>`:''}
+    <div class="row" style="margin-top:16px">${open?`<button class="pri big" data-a="checkout">Check out</button><span class="mut sm">Only the time you’re checked in counts. Working past midnight? You can check out tomorrow.</span>`
+      :n<MAXS?`<button class="pri big" data-a="checkin2"><span class="dot-live"></span>Check in again</button><span class="mut sm">Starting another session? Check in again.</span>`:''}</div>`;
+  return `<section class="hero"><div class="hero-in">
+   <div class="hero-l"><p class="eyebrow">${fmtD(k,{weekday:'long',day:'numeric',month:'long'})} · Paid by the hour</p><h1>${hi}, ${esc((me.name||'').split(' ')[0])}</h1><div class="row" style="margin:10px 0 4px">${st}</div></div>
+   <div class="hero-r"><div class="hstat"><div><b>${fmtN(M.h)}</b><span>hours in ${MON[+ym.slice(5)-1]}</span></div><div><b>${M.days}</b><span>days worked</span></div></div></div></div></section>
+  <div class="grid g2 lift"><div class="grid" style="align-content:start">${yCard}<div class="card"><h3 style="margin-bottom:4px">Your session</h3>${box}</div></div>
+   <div class="grid" style="align-content:start">${hLogCard(uid)}</div></div>`}
+function vHours(){const uid=S.uid;S.hYm=S.hYm||todayKey().slice(0,7);const ym=S.hYm;ensureHMonth(ym);const M=hMonth(uid,ym);
+  return `<div class="head"><div><h1>My hours</h1><p class="mut">${ymLabel(ym)} · ${M.days} days · <b>${fmtN(M.h)} hours</b></p></div>${ymNav('hYm',ym)}</div>${hTable(uid,ym,true)}`}
+function vHourly(){S.hYmT=S.hYmT||todayKey().slice(0,7);const ym=S.hYmT;ensureHMonth(ym);const k=todayKey();
+  const m=S.hPerson&&S.tById[S.hPerson];
+  if(m){const M=hMonth(m.id,ym);return `<div class="head"><div><p class="mut sm"><a href="#hourly" data-a="hBack">‹ Hourly team</a></p><h1>${esc(m.name)}</h1><p class="mut">${esc([m.dept,m.id].filter(Boolean).join(' · '))} · paid by the hour${m.hourlyFrom?' from '+ymLabel(m.hourlyFrom):''}<br>${ymLabel(ym)}: ${M.days} days · <b>${fmtN(M.h)} hours</b></p></div>${ymNav('hYmT',ym)}</div>${hTable(m.id,ym,false)}`}
+  const ppl=S.team.filter(x=>x.kind==='hourly'&&(x.active!==false||hMonth(x.id,ym).rows.length)).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  const rows=ppl.map(x=>{const M=hMonth(x.id,ym);const L=sessOf(S.days[x.id+'_'+k]);const now=L.length&&!L[L.length-1][1];return{x,M,now,last:M.rows.length?M.rows[M.rows.length-1].k:''}});
+  const tot=rows.reduce((t,r)=>t+r.M.h,0);
+  return `<div class="head"><div><h1>Hourly team</h1><p class="mut">${ymLabel(ym)} · ${ppl.length} people · ${fmtN(Math.round(tot*100)/100)} hours in all. They check in and out and keep a work log; no leave or absent days.</p></div>
+   <div class="row">${ymNav('hYmT',ym)}<button data-a="hExport">Export to Excel</button></div></div>
+  ${ppl.length?`<div class="tw"><table><thead><tr><th>Name</th><th>Department</th><th>Now</th><th class="n">Days worked</th><th class="n">Hours</th><th>Last worked</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr class="click" data-a="hPerson" data-u="${esc(r.x.id)}"><td><b>${esc(r.x.name)}</b><div class="mut sm">${esc(r.x.id)}</div></td><td>${esc(r.x.dept||'')}</td><td>${r.now?'<span class="pill s-in">Working now</span>':''}</td><td class="n">${r.M.days}</td><td class="n"><span class="balbig">${fmtN(r.M.h)}</span></td><td>${r.last?fmtDw(r.last):'<span class="mut">—</span>'}</td></tr>`).join('')}</tbody></table></div>`
+   :'<div class="card"><p class="mut">No one is set as paid by the hour. Set it in Setup → People.</p></div>'}`}
+async function exportHourly(){const XLSX=await loadXLSX();const ym=S.hYmT;const ppl=S.team.filter(x=>x.kind==='hourly');
+  const sum=[['Name','Email','Department','Days worked','Hours']],log=[['Name','Date','From','To','Task','School / subject','Details','Status','Remarks','Hours that day','Source']];
+  for(const m of ppl){const M=hMonth(m.id,ym);if(!M.rows.length&&m.active===false)continue;sum.push([m.name,m.id,m.dept||'',M.days,M.h]);
+    for(const r of M.rows){const base=[m.name,r.k];const ses=r.L.map(([a,b])=>[fmtT(a),b?fmtT(b):'']);
+      if(!r.ents.length)log.push([...base,ses[0]?.[0]||'',ses[ses.length-1]?.[1]||'','','','','','',r.h,r.src]);
+      r.ents.forEach((e,i)=>log.push([...base,e.from||(i===0?ses[0]?.[0]||'':''),e.to||(i===0?ses[ses.length-1]?.[1]||'':''),e.task||'',e.school||'',e.detail||'',e.status||'',e.remarks||'',i===0?r.h:'',r.src]))}}
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sum),'Hours');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(log),'Work log');
+  XLSX.writeFile(wb,`EduBrisk Hourly team ${ymLabel(ym)}.xlsx`)}
+function hImportCard(){const I=S.himp;return `<div class="card" style="margin-top:14px"><h3>Import the hourly team’s old work sheets</h3><p class="mut sm">Upload “EduBrisk_Hourly_History.json” (made from Johncy’s, Meezon’s and Resmi’s work allocation sheets). Each day’s tasks and hours are saved. Importing again replaces the earlier import for those days. Pay and login tabs in the sheets are not included.</p>
+  <input type="file" id="hImpFile" accept=".json" style="max-width:420px">
+  ${I?`<div class="note" style="margin-top:12px">${Object.entries(I.by).map(([u,v])=>`<div><b>${esc(nameOf(u)||u)}</b> · ${v.days} days · ${fmtN(Math.round(v.h))} h · ${esc(v.from)} to ${esc(v.to)}${S.tById[u]?'':' · <span style="color:var(--red)">not on the team list yet – will be skipped</span>'}</div>`).join('')}</div>
+   <div class="ft" style="justify-content:flex-start"><button class="pri" data-a="hImpGo">Import ${I.days.filter(x=>S.tById[x.uid]).length} days</button></div>`:''}</div>`}
+
 /* ================= My attendance ================= */
 function vMine(){const uid=S.uid;S.myYm=S.myYm||todayKey().slice(0,7);const ym=S.myYm;return calendarFor(uid,ym,true)+balanceTable(uid,ym)}
 function pendingOn(uid,k){return S.req.filter(r=>r.uid===uid&&r.status==='pending'&&((r.from&&r.from<=k&&k<=r.to)||r.date===k))}
@@ -659,10 +751,10 @@ function vApprovals(){const ro=!canApprove();const mine=S.req.filter(r=>r.type!=
     return `<tr><td><b>${esc(nameOf(r.uid))}</b><div class="mut sm">${esc(S.tById[r.uid]?.dept||'')}</div></td><td>${esc(REQ_TYPES[r.type])}${r.leaveType?` · <b>${r.leaveType}</b>`:''}</td><td>${esc(reqWhen(r))}</td><td class="n">${reqDays(r)?fmtN(reqDays(r)):''}</td><td class="pre" style="max-width:280px">${esc(r.reason)}</td>
     <td class="sm">${['leave','half'].includes(r.type)?`Leave left ${ymLabel(ym).split(' ')[0]}: <b>${fmtN(b.left)}</b><br>Comp off: <b>${fmtN(b.coLeft)}</b>`:r.type==='rh'?`RH used: <b>${rhUsed(r.uid,r.date.slice(0,4))}/${P().rhAllowed}</b>`:''}
      ${r.type==='leave'&&['CL','EL'].includes(r.leaveType)&&reqDays(r)>b.left?'<div class="b" style="color:var(--red)">More than the balance</div>':''}${r.type==='leave'&&r.leaveType==='CO'&&reqDays(r)>b.coLeft?'<div class="b" style="color:var(--red)">More comp off than earned</div>':''}</td>
-    ${tab==='pending'?(!canDecide(r)?`<td>${statusPill('pending')}<div class="mut sm">${ro?'Waiting for Diya, Saiju or Swapna':'Your own request – another approver decides'}</div></td>`:`<td style="min-width:220px"><input type="text" id="dn_${r.id}" placeholder="Note (optional)" style="margin-bottom:6px"><div class="row"><button class="ok sm" data-a="decide" data-v="approved" data-id="${r.id}">Approve</button><button class="dan sm" data-a="decide" data-v="rejected" data-id="${r.id}">Reject</button></div></td>`)
+    ${tab==='pending'?(!canDecide(r)?`<td>${statusPill('pending')}<div class="mut sm">${r.uid===S.uid?'Your own request – another approver decides':(onlyApproverOf(r.uid)||r.uid==='finance@edubrisk.com')?'Only '+esc(onlyApproverOf(r.uid)?nameOf(onlyApproverOf(r.uid)):'Saiju sir')+' can approve this':'Waiting for Diya, Saiju sir or Swapna'}</div></td>`:`<td style="min-width:220px"><input type="text" id="dn_${r.id}" placeholder="Note (optional)" style="margin-bottom:6px"><div class="row"><button class="ok sm" data-a="decide" data-v="approved" data-id="${r.id}">Approve</button><button class="dan sm" data-a="decide" data-v="rejected" data-id="${r.id}">Reject</button></div></td>`)
      :`<td>${statusPill(r.status)}<div class="mut sm">${esc(nameOf(r.decidedBy))} ${fmtTs(r.decidedAt)}</div>${r.decisionNote?`<div class="sm">${esc(r.decisionNote)}</div>`:''}${canDecide(r)&&r.status!=='pending'?`<div class="row" style="margin-top:6px"><button class="sm" data-a="reopen" data-id="${r.id}">Move back to waiting</button>${r.status==='approved'?`<button class="sm" data-a="revoke" data-id="${r.id}">Cancel this approval</button>`:''}</div>`:''}</td>`}</tr>`};
   const list=tab==='pending'?pend:done.slice(0,80);
-  return `<div class="head"><div><h1>Approvals</h1><p class="mut">${ro?'View only. Requests are approved by Diya, Saiju or Swapna.':'You can approve or reject anyone’s request except your own.'}</p></div></div>
+  return `<div class="head"><div><h1>Approvals</h1><p class="mut">${ro?'View only. Requests are approved by Diya, Saiju sir or Swapna.':'You can approve or reject requests except your own. Diya’s requests are approved by Saiju sir.'}</p></div></div>
   <div class="tabs"><button class="${tab==='pending'?'on':''}" data-a="apprTab" data-v="pending">Waiting (${pend.length})</button><button class="${tab==='done'?'on':''}" data-a="apprTab" data-v="done">Decided</button></div>
   ${list.length?`<div class="tw"><table><thead><tr><th>Person</th><th>Request</th><th>When</th><th class="n">Days</th><th>Reason</th><th>Balance</th><th>${tab==='pending'?'Decision':'Status'}</th></tr></thead><tbody>${list.map(row).join('')}</tbody></table></div>`:`<p class="mut">${tab==='pending'?'Nothing waiting. ':'No decisions yet.'}</p>`}`}
 
@@ -713,7 +805,7 @@ function showDay(uid,k){const r=dayCode(uid,k),d=r.day;openOv(`<h2>${esc(nameOf(
 const subMonths=new Set();
 function ensureMonth(ym){if(!seesAll()||subMonths.has(ym)||!S.B)return;subMonths.add(ym);const ds=monthDays(ym);
   unsubs.push(S.B.listen({col:'days',where:[['ymd','>=',ymdOf(ds[0])],['ymd','<=',ymdOf(ds[ds.length-1])]]},docs=>{for(const k in S.days)if(S.days[k].date?.startsWith(ym)&&S.days[k].uid!==S.uid)delete S.days[k];for(const d of docs)S.days[d.id]=d;render()},fail))}
-function regPeople(ym){let p=S.team.filter(m=>m.active!==false||Object.keys(S.legacy).some(k=>k.startsWith(m.id+'_'+ym)));
+function regPeople(ym){let p=S.team.filter(m=>!isLead(m)&&!isHourly(m,ym)).filter(m=>m.active!==false||Object.values(S.legacy[m.id+'_'+ym]?.codes||{}).some(c=>c&&!['HO','NH','FH','W?'].includes(c)));
   if(S.regDept)p=p.filter(m=>m.dept===S.regDept);if(S.regQ){const q=S.regQ.toLowerCase();p=p.filter(m=>(m.name+' '+m.id).toLowerCase().includes(q))}
   return p.sort((a,b)=>S.regSort==='dept'?(String(a.dept).localeCompare(String(b.dept))||String(a.name).localeCompare(String(b.name))):String(a.name).localeCompare(String(b.name)))}
 function vRegister(){S.regYm=S.regYm||todayKey().slice(0,7);const ym=S.regYm;ensureMonth(ym);const days=monthDays(ym);const people=regPeople(ym);const today=todayKey();const ed=isAdmin();
@@ -751,7 +843,7 @@ function ovrForm(uid,k){const r=dayCode(uid,k);const o=S.ovr[uid+'_'+k];S.ovCtx=
 
 /* ================= Members ================= */
 function vMembers(){if(S.memberId&&S.tById[S.memberId])return vMember(S.memberId);
-  const k=todayKey(),ym=k.slice(0,7);ensureMonth(ym);let ppl=S.team.filter(m=>S.memAll?true:m.active!==false);
+  const k=todayKey(),ym=k.slice(0,7);ensureMonth(ym);let ppl=S.team.filter(m=>!isLead(m)&&!isHourly(m)&&(S.memAll?true:m.active!==false));
   if(S.memDept)ppl=ppl.filter(m=>m.dept===S.memDept);if(S.memSt)ppl=ppl.filter(m=>teamStatus(m.id,k)[0]===S.memSt);if(S.memQ){const q=S.memQ.toLowerCase();ppl=ppl.filter(m=>(m.name+' '+m.id+' '+m.dept).toLowerCase().includes(q))}
   return `<div class="head"><div><h1>Members</h1><p class="mut">${ppl.length} people · ${ymLabel(ym)} so far. Open anyone to see their calendar, hours, work reports, leave and requests.</p></div></div>
   <div class="bar"><select data-a2="memDept"><option value="">All departments</option>${depts().map(d=>`<option${d===S.memDept?' selected':''}>${esc(d)}</option>`).join('')}</select>
@@ -810,18 +902,22 @@ function vPeople(){const act=S.team.filter(m=>m.active!==false);
   ${S.team.map(m=>`<tr class="click" data-a="person" data-u="${esc(m.id)}"><td><b>${esc(m.name)}</b></td><td>${esc(m.id)}</td><td>${esc(m.dept)}</td><td>${esc(ROLES[m.role]||m.role)}</td>
    <td class="n">${fmtN(num(m.monthlyCL,P().monthlyCL))}</td><td>${m.carryForward===false?'No':'Yes'}</td><td class="sm">${esc((m.sheetNames||[]).join(', '))}</td><td>${m.active===false?'<span class="pill s-can">Left</span>':'<span class="pill s-ok">Working</span>'}</td></tr>`).join('')}</tbody></table></div>`}
 function personForm(uid){if(!isAdmin()){if(uid){S.mySel=null;openOv(calendarFor(uid,(S.regYm||todayKey().slice(0,7)),false).replace(/data-a="(myYm|pickDay)"/g,'data-x="$1"')+balanceTable(uid,S.regYm||todayKey().slice(0,7))+'<div class="ft"><button class="pri" data-a="close">Close</button></div>');$('#ovc').style.maxWidth='980px'}return}
-  const m=uid?S.tById[uid]:{};S.ovCtx={kind:'person',uid};const apprs=S.team.filter(x=>['admin','approver'].includes(x.role)&&x.active!==false);
+  const m=uid?S.tById[uid]:{};S.ovCtx={kind:'person',uid};const apprs=S.team.filter(x=>isApproverId(x.id)&&x.active!==false&&x.id!==uid);
   openOv(`<h2>${uid?esc(m.name):'Add a person'}</h2>
-  <label class="f" for="pEmail">Email <small>(their @edubrisk.com Google account)</small></label><input type="text" id="pEmail" value="${esc(uid||'')}"${uid?' disabled':''}>
+  <label class="f" for="pEmail">Email <small>(their Google account – normally @edubrisk.com)</small></label><input type="text" id="pEmail" value="${esc(uid||'')}"${uid?' disabled':''}>
   <label class="f" for="pName">Name</label><input type="text" id="pName" value="${esc(m.name||'')}">
   <label class="f" for="pDept">Department</label><input type="text" id="pDept" value="${esc(m.dept||'')}" list="deptList"><datalist id="deptList">${depts().map(d=>`<option>${esc(d)}</option>`).join('')}</datalist>
   <div class="row"><div class="sp"><label class="f" for="pRole">Role</label><select id="pRole">${Object.entries(ROLES).map(([v,l])=>`<option value="${v}"${(m.role||'member')===v?' selected':''}>${l}</option>`).join('')}</select></div></div>
-  <p class="mut sm">Leave and other requests are approved only by Diya, Saiju and Swapna. Admin: everything else (no approvals). HR / viewer: sees everything and exports. Member: own records.</p>
+  <p class="mut sm">Leadership team: full access, no attendance of their own, not shown in attendance lists. Admin: full access. HR / viewer: sees everything and exports. Member: own records.</p>
+  <label class="ck"><input type="checkbox" id="pAppr"${isApproverId(uid)?' checked':''}${FIXED_APPROVERS.includes(uid)?' disabled':''}> Can approve leave and requests <small class="mut">(only Diya, Saiju sir and Swapna)</small></label>
+  <label class="f" for="pOnly">Their requests are approved only by</label><select id="pOnly"><option value="">Any leave approver</option>${apprs.map(x=>`<option value="${esc(x.id)}"${m.onlyApprover===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
   <div class="row"><div class="sp"><label class="f" for="pCL">CL a month</label><input type="number" id="pCL" min="0" step="0.5" value="${esc(m.monthlyCL??'')}" placeholder="${P().monthlyCL} (policy)"></div>
   <div class="sp"><label class="f" for="pStart">Leave starts from <small>(joining month)</small></label><input type="month" id="pStart" value="${esc(m.startYm||'')}"></div></div>
   <div class="row"><div class="sp"><label class="f" for="pAdjYm">Set the EL balance at the start of <small>(optional)</small></label><input type="month" id="pAdjYm" value="${esc(m.adjYm||'')}"></div>
   <div class="sp"><label class="f" for="pAdjN">EL on that date</label><input type="number" id="pAdjN" step="0.5" value="${esc(m.adjN??'')}"></div><div class="sp"><label class="f" for="pAdjCO">Comp off on that date</label><input type="number" id="pAdjCO" step="0.5" value="${esc(m.adjCO??'')}"></div></div>
   <p class="mut sm">Normally not needed: the import takes HR’s “CF to …” figures from the sheet. Use this only to correct a balance; it replaces the carried-forward figures for that month.</p>
+  <div class="row"><div class="sp"><label class="f" for="pKind">Works</label><select id="pKind"><option value="">Regular staff (attendance and leave)</option><option value="hourly"${m.kind==='hourly'?' selected':''}>Paid by the hour (hours and work log, no leave)</option></select></div>
+   <div class="sp"><label class="f" for="pHFrom">Paid by the hour from</label><input type="month" id="pHFrom" value="${esc(m.hourlyFrom||'')}"></div></div>
   <label class="f" for="pWO">Weekly off</label><select id="pWO"><option value="">Sundays and the ${(P().offSaturdays||[]).map(n=>['','1st','2nd','3rd','4th','5th'][n]).join(' and ')} Saturdays (standard)</option><option value="flex"${m.weeklyOff==='flex'?' selected':''}>One day a week of their choice (e.g. Sana) – weekends are working days</option></select>
   <label class="ck" style="margin-top:12px"><input type="checkbox" id="pCF"${m.carryForward===false?'':' checked'}> Unused leave carries forward as EL</label>
   <label class="f" for="pSheet">Names in the old attendance sheet <small>(comma separated, used by the import)</small></label><input type="text" id="pSheet" value="${esc((m.sheetNames||[]).join(', '))}">
@@ -837,7 +933,7 @@ function vPolicy(){const p=P();return `<div class="card" style="max-width:760px"
   <div class="ft" style="justify-content:flex-start"><button class="pri" data-a="policySave">Save policy</button></div></div>`}
 function vImport(){const I=S.imp;
   return `<div class="card"><h3>Import the old attendance sheet</h3><p class="mut sm">Upload “EduBrisk Attendance Sheet – 2026.xlsx”. Each month tab is read; codes up to <b>${fmtD(P().cutoff)}</b> are saved (change that date under Leave policy). People are matched by the names in the sheet. Importing again replaces the earlier import for those people and months. The “Attendance Responsibility” tab is not used.</p>
-  <input type="file" id="impFile" accept=".xlsx,.xls" style="max-width:420px"></div>
+  <input type="file" id="impFile" accept=".xlsx,.xls" style="max-width:420px"></div>${hImportCard()}
   ${I?`<div class="card" style="margin-top:14px"><h3>${I.rows.length} person-months found in ${I.months.length} tabs</h3><p class="mut sm">${I.unknown?I.unknown+' cells with codes the app doesn’t know were skipped ('+esc(I.unknownList.join(', '))+'). ':''}Match each sheet name to a person, or leave it as “Don’t import” for people who have left.</p>
   <div class="tw"><table><thead><tr><th>Name in the sheet</th><th>Months</th><th class="n">Days with a code</th><th>Import as</th></tr></thead><tbody>
   ${I.names.map(n=>`<tr><td><b>${esc(n.name)}</b><div class="mut sm">${esc(n.depts.join(', '))}</div></td><td class="sm">${esc(n.months.map(ym=>ymLabel(ym).slice(0,3)).join(', '))}</td><td class="n">${n.cells}</td>
@@ -887,7 +983,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   const B=S.B,uid=S.uid,k=todayKey();
   if(a==='close')return closeOv();
   if(a==='exitView')return exitView();
-  if(a==='checkin'){const ag=($('#agenda')?.value||'').trim();if(!ag)return toast('Add today’s agenda first.',true);b.disabled=true;
+  if(a==='checkin'){const ag=($('#agenda')?.value||'').trim();if(!ag&&!isHourly(S.me))return toast('Add today’s agenda first.',true);b.disabled=true;
     return run(()=>B.set(`days/${uid}_${k}`,{uid,date:k,ymd:ymdOf(k),dept:S.me.dept||'',name:S.me.name||'',inAt:TS,i1:TS,n:1,agenda:ag}),'Checked in. Have a good day!').finally(()=>b.disabled=false)}
   if(a==='checkin2'){const d=S.days[uid+'_'+k];const n=(d?.n||1)+1;if(n>MAXS)return;b.disabled=true;return run(()=>B.update(`days/${uid}_${k}`,{['i'+n]:TS,n}),'Welcome back! Checked in again.').finally(()=>b.disabled=false)}
   if(a==='checkout'){b.disabled=true;const ag=$('#agenda')?.value?.trim();const d=S.days[uid+'_'+k];const up={outAt:TS,['o'+(d?.n||1)]:TS};if(ag&&ag!==d?.agenda)up.agenda=ag;const rp=$('#rep_'+k)?.value?.trim();if(rp&&rp!==d?.report){up.report=rp;up.reportAt=TS}
@@ -914,6 +1010,18 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   if(a==='teamF'){S.teamF=S.teamF===D.v?'':D.v;return render()}
   if(a==='showDay')return showDay(D.u,D.k);
   if(a==='regYm'){S.regYm=D.v;return render()}
+  if(a==='setYm'){S[D.f]=D.v;return render()}
+  if(a==='hPerson'){S.hPerson=D.u;window.scrollTo(0,0);return render()}
+  if(a==='hBack'){e.preventDefault();S.hPerson=null;return render()}
+  if(a==='hExport')return exportHourly().catch(err=>toast(errMsg(err),true));
+  if(a==='hOutY'){const d=S.days[uid+'_'+D.k];b.disabled=true;return run(()=>B.update(`days/${uid}_${D.k}`,{outAt:TS,['o'+(d?.n||1)]:TS}),'Checked out.').finally(()=>b.disabled=false)}
+  if(a==='hAdd'){const kk=D.k;const v=id=>($('#'+id)?.value||'').trim();const task=v('hTask');if(!task)return toast('Write the task first.',true);if(kk>todayKey())return toast('That date is in the future.',true);
+    const en={task,school:v('hSchool'),from:v('hFrom'),to:v('hTo'),status:v('hStatus'),remarks:v('hRem')};if(en.from&&en.to)en.hours=Math.round(entryH(en)*100)/100;for(const x in en)if(en[x]==='')delete en[x];
+    const g=hlogOf(uid,kk);b.disabled=true;const ok=await run(()=>B.set('hlog/'+uid+'_'+kk,{uid,date:kk,ymd:ymdOf(kk),source:'app',entries:[...(g?.entries||[]),en],updatedAt:TS},true),'Added to your work log.');b.disabled=false;
+    if(ok)['hTask','hSchool','hFrom','hTo','hRem'].forEach(id=>{const x=$('#'+id);if(x)x.value=''});return}
+  if(a==='hDel'){const g=hlogOf(uid,D.k);if(!g||!confirmInline(b,'Remove?'))return;return run(()=>B.set('hlog/'+uid+'_'+D.k,{uid,date:D.k,ymd:ymdOf(D.k),source:'app',entries:g.entries.filter((_,i)=>i!==+D.i),updatedAt:TS},true),'Removed.')}
+  if(a==='hImpGo'){const I=S.himp;if(!I)return;const list=I.days.filter(x=>S.tById[x.uid]).map(x=>['hlog/'+x.uid+'_'+x.date,{uid:x.uid,date:x.date,ymd:ymdOf(x.date),source:'sheet',entries:x.entries||[],hours:typeof x.hours==='number'?x.hours:null,hoursFrom:x.hoursFrom||'',importedAt:TS,importedBy:S.uid}]);
+    b.disabled=true;b.textContent='Importing…';const ok=await run(async()=>{for(let i=0;i<list.length;i+=400)await B.batchSet(list.slice(i,i+400))},list.length+' days imported.');if(ok){S.himp=null;subH.clear();render()}else{b.disabled=false;b.textContent='Try again'}return}
   if(a==='regMode'){S.regMode=D.v;return render()}
   if(a==='ovr')return ovrForm(D.u,D.k);
   if(a==='tsAdd'){const n=$$('#tsRows .ts').length;if(n>=MAXS)return toast('Up to '+MAXS+' sessions a day.',true);$('#tsRows').insertAdjacentHTML('beforeend',tsRow(n+1,'',''));return}
@@ -934,10 +1042,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   if(a==='memYm'){S.memYm=D.v;S.mySel=null;return render()}
   if(a==='viewPerson'){closeOv();S.setupTab='people';const u=D.u;openOv(calendarFor(u,todayKey().slice(0,7),false).replace(/data-a="(myYm|pickDay)"/g,'data-x="$1"')+balanceTable(u,todayKey().slice(0,7))+'<div class="ft"><button class="pri" data-a="close">Close</button></div>');$('#ovc').style.maxWidth='980px';return}
   if(a==='personSave'){const v=id=>$('#'+id).value.trim();const id=(S.ovCtx.uid||v('pEmail')).toLowerCase();
-    if(!/^[^@\s]+@edubrisk\.com$/.test(id)){$('#pErr').textContent='Enter an @edubrisk.com email.';return}if(!v('pName')){$('#pErr').textContent='Enter the name.';return}
+    if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(id)){$('#pErr').textContent='Enter their Google account email.';return}if(!v('pName')){$('#pErr').textContent='Enter the name.';return}
     if(!S.ovCtx.uid&&S.tById[id]){$('#pErr').textContent='This person is already on the list.';return}
-    const cl=v('pCL');const doc={name:v('pName'),dept:v('pDept'),role:v('pRole'),monthlyCL:cl===''?null:Number(cl),carryForward:$('#pCF').checked,startYm:v('pStart'),adjYm:v('pAdjYm'),adjN:v('pAdjN')===''?null:Number(v('pAdjN')),adjCO:v('pAdjCO')===''?null:Number(v('pAdjCO')),weeklyOff:v('pWO'),sheetNames:v('pSheet').split(',').map(x=>x.trim()).filter(Boolean),active:$('#pAct').checked,email:id};
-    if(id===uid&&doc.role!=='admin'){$('#pErr').textContent='You can’t remove your own admin role.';return}
+    const cl=v('pCL');const doc={name:v('pName'),dept:v('pDept'),role:v('pRole'),monthlyCL:cl===''?null:Number(cl),carryForward:$('#pCF').checked,startYm:v('pStart'),adjYm:v('pAdjYm'),adjN:v('pAdjN')===''?null:Number(v('pAdjN')),adjCO:v('pAdjCO')===''?null:Number(v('pAdjCO')),weeklyOff:v('pWO'),kind:v('pKind'),hourlyFrom:v('pHFrom'),sheetNames:v('pSheet').split(',').map(x=>x.trim()).filter(Boolean),active:$('#pAct').checked,email:id};
+    {const cur=S.tById[id]||{};const ca=FIXED_APPROVERS.includes(id)||$('#pAppr').checked;if(ca!==(cur.canApprove===true))doc.canApprove=ca;if(v('pOnly')!==(cur.onlyApprover||''))doc.onlyApprover=v('pOnly');}
+    if(id===S.realUid&&!['admin','leadership'].includes(doc.role)){$('#pErr').textContent='You can’t remove your own admin role.';return}
     await run(()=>B.set('team/'+id,doc,true),'Saved.');return closeOv()}
   if(a==='peopleCsv'){const t=S.team.filter(m=>m.active!==false).map(m=>[m.name,m.id,m.dept].join('\t')).join('\n');try{await navigator.clipboard.writeText(t);toast('Copied '+S.team.filter(m=>m.active!==false).length+' people (name, email, department).')}catch(err){openOv(`<h2>People currently working</h2><textarea style="min-height:300px">${esc(t)}</textarea><div class="ft"><button data-a="close">Close</button></div>`)}return}
   if(a==='setupTab'){S.setupTab=D.v;return render()}
@@ -966,11 +1075,16 @@ document.addEventListener('change',async e=>{const t=e.target;const a=t.dataset.
   if(t.id==='rqFrom'||t.id==='rqTo')return updCount();
   if(t.dataset.imap!=null){S.imp.map[t.dataset.imap]=t.value;const btn=$('[data-a="impGo"]');if(btn)btn.textContent=`Import ${Object.values(S.imp.map).filter(Boolean).length} matched names`;return}
   if(t.id==='impFile'&&t.files[0]){try{const XLSX=await loadXLSX();const wb=XLSX.read(await t.files[0].arrayBuffer(),{type:'array'});const res=parseWorkbook(XLSX,wb,P().cutoff);if(!res.rows.length)throw new Error('No month tabs were found in that file.');S.imp=prepImport(res);render()}catch(err){toast(errMsg(err),true)}return}
+  if(t.id==='hImpFile'&&t.files[0]){try{const J=JSON.parse(await t.files[0].text());if(!J||!Array.isArray(J.days))throw new Error('That isn’t the hourly history file.');
+    const by={};for(const x of J.days){const o=by[x.uid]=by[x.uid]||{days:0,h:0,from:x.date,to:x.date};o.days++;o.h+=x.hours||0;if(x.date<o.from)o.from=x.date;if(x.date>o.to)o.to=x.date}
+    S.himp={days:J.days,by};render()}catch(err){toast(errMsg(err),true)}return}
   if(!a)return;
   if(a==='viewAs'){return t.value?enterView(t.value):exitView()}
   if(a==='teamDay'){S.teamDay=t.value||null;return render()}
   if(a==='teamDept'){S.teamDept=t.value;return render()}
   if(a==='regYm'){if(t.value)S.regYm=t.value;return render()}
+  if(a==='setYm'){if(t.value)S[t.dataset.f]=t.value;return render()}
+  if(a==='hLogDate'){S.hLogDate=t.value||null;return render()}
   if(a==='regDept'){S.regDept=t.value;return render()}
   if(a==='regSort'){S.regSort=t.value;return render()}
   if(a==='holYear'){S.holYear=t.value;return render()}
@@ -1010,21 +1124,38 @@ const fail=e=>{console.error(e);S.err=e?.code==='permission-denied'?'You don’t
 loginScreen('busy','Loading EduBrisk Attendance…');
 setTimeout(()=>{if(!S.B){$('#lcard').innerHTML=`${LOGO()}<h1>Can’t reach the sign-in service</h1><p class="lead">Check your internet connection, then reload.</p><button class="gbtn" onclick="location.reload()">Reload</button>`}},12000);
 window.ebStart=B=>{S.B=B;
-  B.onAuth(async u=>{stopAll();if(S.viewUnsub)try{S.viewUnsub()}catch(e){};if(S.Breal)S.B=S.Breal;Object.assign(S,{viewAs:null,viewUnsub:null,apprTab:'pending',user:u,uid:u?u.email:null,me:null,team:[],tById:{},days:{},req:[],ri:{},ovr:{},legacy:{},hol:{},loaded:{},err:''});
+  B.onAuth(async u=>{stopAll();if(S.viewUnsub)try{S.viewUnsub()}catch(e){};if(S.Breal)S.B=S.Breal;Object.assign(S,{viewAs:null,viewUnsub:null,apprTab:'pending',user:u,uid:u?u.email:null,me:null,team:[],tById:{},days:{},req:[],ri:{},ovr:{},legacy:{},hol:{},hlog:{},hPerson:null,loaded:{},err:''});subH.clear();
     if(!u)return loginScreen('in');
-    if(!/@edubrisk\.com$/i.test(u.email)){await B.signOut();return loginScreen('in','Please sign in with your @edubrisk.com account.')}
     loginScreen('busy');let me=null;try{me=await B.get('team/'+u.email)}catch(e){}
+    if(!/@edubrisk\.com$/i.test(u.email)&&!(me&&me.exists&&me.data.active!==false)){await B.signOut();return loginScreen('in','Please sign in with your @edubrisk.com account.')}
     if(!me||!me.exists||me.data.active===false){if(BOOTSTRAPS.includes(u.email)){let empty=true;try{empty=await B.isEmpty('team')}catch(e){}if(empty)return loginScreen('seed')}return loginScreen('denied',u.email)}
     S.me={id:u.email,...me.data};S.realUid=u.email;S.realMe=S.me;S.viewAs=null;startApp()})};
+// Runs in an admin's session: brings roles up to date and moves decisions made by people who can't approve back to waiting.
+let fixing=false;async function fixUp(){if(fixing||S.viewAs||!S.loaded.team||!S.req||!['admin','leadership'].includes(S.realMe?.role))return;const B=S.B;const ops=[];
+  const T=S.tById,want=(id,d)=>{const m=T[id];if(m&&Object.entries(d).some(([k,v])=>(m[k]??'')!==v))ops.push(['team/'+id,d])};
+  want('swapna.c@edubrisk.com',{role:'leadership',canApprove:true});want('krishnadas@edubrisk.com',{role:'leadership',canApprove:false});want('finance@edubrisk.com',{canApprove:true});
+  const saiju=S.team.find(m=>/saiju\s*aravind/i.test(m.name||''));if(saiju){want(saiju.id,{role:'leadership',canApprove:true});if(!T['finance@edubrisk.com']?.onlyApprover)want('finance@edubrisk.com',{onlyApprover:saiju.id})}
+  for(const m of S.team)if(/vachas/i.test(m.name||''))want(m.id,{role:'leadership'});
+  // the hourly team (5 Dec): Johncy from Nov 2026, Meezon and Resmi throughout
+  for(const [id,from] of [['johncy.g@edubrisk.com','2026-11'],['meezon.s@edubrisk.com','2025-09'],['resmi.sanju@gmail.com','2026-04']])if(T[id]&&!T[id].hourlySet)want(id,{kind:'hourly',hourlyFrom:from,hourlySet:true});
+  if(!T['resmi.sanju@gmail.com']&&!S._resmiTried){S._resmiTried=true;ops.push(['team/resmi.sanju@gmail.com',{email:'resmi.sanju@gmail.com',name:'Resmi',dept:'',role:'member',kind:'hourly',hourlyFrom:'2026-04',hourlySet:true,active:true,sheetNames:[]}])}
+  // people who have left (told on 5 Dec) – once only, so they can be re-ticked later if needed
+  for(const id of ['ashly.s@edubrisk.com','fousia.s@edubrisk.com','sameer.m@edubrisk.com'])if(T[id]&&!T[id].leftSet)want(id,{active:false,leftSet:true});
+  const reopen=S.req.filter(r=>r.status!=='pending'&&r.decidedBy&&r.decidedBy!==r.uid&&!mayDecideFor(r.decidedBy,r.uid));
+  if(!ops.length&&!reopen.length)return;fixing=true;
+  let n=0;for(const r of reopen){try{await B.update('requests/'+r.id,{status:'pending',decidedBy:'',decidedAt:null,decisionNote:''});n++}catch(e){console.warn('reopen',r.id,e)}}
+  for(const [p,d] of ops){try{await B.set(p,d,true)}catch(e){console.warn('fixUp',p,e)}}
+  if(n)toast(n+' request'+(n>1?'s':'')+' decided by someone who can’t approve moved back to waiting.');setTimeout(()=>fixing=false,5000)}
 function startApp(){const B=S.B,uid=S.uid;document.body.classList.remove('out');const h=location.hash.slice(1);if(h)S.route=h;
   const set=(k,fn)=>docs=>{fn(docs);S.loaded[k]=true;render()};
-  unsubs.push(B.listen({col:'team'},set('team',docs=>{S.team=docs.map(d=>({...d,id:d.id})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));S.tById=Object.fromEntries(S.team.map(m=>[m.id,m]));if(S.tById[S.realUid])S.realMe=S.tById[S.realUid];S.me=S.viewAs&&S.tById[S.viewAs]?S.tById[S.viewAs]:(S.realMe||S.me)}),fail));
+  unsubs.push(B.listen({col:'team'},set('team',docs=>{setTimeout(fixUp,0);S.team=docs.map(d=>({...d,id:d.id})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));S.tById=Object.fromEntries(S.team.map(m=>[m.id,m]));if(S.tById[S.realUid])S.realMe=S.tById[S.realUid];S.me=S.viewAs&&S.tById[S.viewAs]?S.tById[S.viewAs]:(S.realMe||S.me)}),fail));
   unsubs.push(B.listen('settings/policy',d=>{S.policy={...POLICY_DEF,...(d&&d.exists?d.data:{})};render()},()=>{}));
   unsubs.push(B.listen({col:'holidays'},docs=>{S.hol=Object.fromEntries(docs.map(d=>[d.id,d]));render()},()=>{}));
   const own=k=>({col:k,where:[['uid','==',uid]]});
   let ownDays=false,ownReq=false;const ownDone=()=>{if(ownDays&&ownReq){S.loaded.own=true;render()}};
   unsubs.push(B.listen(own('days'),docs=>{for(const k in S.days)if(S.days[k].uid===uid)delete S.days[k];for(const d of docs)S.days[d.id]=d;ownDays=true;ownDone();render()},fail));
-  const onReq=docs=>{S.req=docs;indexRequests();ownReq=true;ownDone();render()};
+  unsubs.push(B.listen(own('hlog'),docs=>{for(const k in S.hlog)if(S.hlog[k].uid===uid)delete S.hlog[k];for(const d of docs)S.hlog[d.id]=d;render()},()=>{}));
+  const onReq=docs=>{S.req=docs;indexRequests();ownReq=true;ownDone();fixUp();render()};
   if(seesAll()){unsubs.push(B.listen({col:'requests'},onReq,fail));unsubs.push(B.listen({col:'overrides'},docs=>{S.ovr=Object.fromEntries(docs.map(d=>[d.id,d]));render()},()=>{}));unsubs.push(B.listen({col:'legacy'},docs=>{S.legacy=Object.fromEntries(docs.map(d=>[d.id,d]));render()},()=>{}));ensureMonth(todayKey().slice(0,7))}
   else{unsubs.push(B.listen(own('requests'),onReq,fail));unsubs.push(B.listen(own('overrides'),docs=>{S.ovr=Object.fromEntries(docs.map(d=>[d.id,d]));render()},()=>{}));unsubs.push(B.listen(own('legacy'),docs=>{S.legacy=Object.fromEntries(docs.map(d=>[d.id,d]));render()},()=>{}))}
   B.get('users/'+uid).then(d=>{const t=d?.exists?d.data.theme:null;if((t==='dark'||t==='light')&&t!==ebTheme)setTheme(t,false)}).catch(()=>{});
@@ -1055,7 +1186,7 @@ const TSM='__SERVER_TIME__';
 const prep=d=>{const o={};for(const[k,v]of Object.entries(d)){if(v===undefined)continue;o[k]=v===TSM?serverTimestamp():v}return o};
 const out=s=>{const d=s.data({serverTimestamps:'estimate'})||{};const o={id:s.id};for(const[k,v]of Object.entries(d))o[k]=v&&typeof v.toMillis==='function'?v.toMillis():v;return o};
 const q=spec=>query(collection(fs,spec.col),...(spec.where||[]).map(w=>where(...w)));
-const provider=new GoogleAuthProvider();provider.setCustomParameters({hd:'edubrisk.com',prompt:'select_account'});
+const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
 getRedirectResult(auth).catch(()=>{});
 window.ebStart({
   onAuth:cb=>onAuthStateChanged(auth,u=>cb(u?{email:(u.email||'').toLowerCase(),name:u.displayName||''}:null)),
