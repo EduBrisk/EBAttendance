@@ -516,8 +516,6 @@ function vToday(){const k=todayKey(),uid=S.uid,me=S.me;const d=S.days[uid+'_'+k]
   if(d&&d.inAt){const L=sessOf(d);if(!L[L.length-1][1]&&workedH(L,k)>=num(P().dayHours,8))nudge=`<div class="note ok sm"><b>You’ve done ${workedH(L,k)} h today.</b> Finished for the day? Don’t forget to check out.</div>`}
   if(!d||!d.inAt){st=`<span class="pill s-no">Not checked in</span>`;
     box=`<label class="f" for="agenda">Today’s agenda <small>what you plan to work on</small></label><textarea id="agenda" placeholder="1. …&#10;2. …"></textarea>
-      ${off?`<div class="note warn sm">Today is an off day. If you check in, it counts as off-day work and earns comp off.</div>`:''}
-      ${r.req&&r.req.type!=='half'?`<div class="note warn sm">You have approved leave today. Check in only if you are working.</div>`:''}
       <div class="row" style="margin-top:14px"><button class="pri big" data-a="checkin"><span class="dot-live"></span>Check in</button><span class="mut sm">Time is taken from the server clock.</span></div>`}
   else{const L=sessOf(d);const open=!L[L.length-1][1];const n=L.length;const last=L[n-1];
     st=open?`<span class="pill s-in">${n>1?'Checked in again':'Checked in'}</span>`:`<span class="pill s-out">Checked out</span>`;
