@@ -234,7 +234,16 @@ main>.head input,main>.head select{background:#fff;color:#1b2333;border-color:tr
 .mstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;border-top:1.5px dashed var(--rule);padding-top:10px}
 .mstats b{display:block;font-size:19px;font-weight:900}.mstats span{font-size:11.5px;color:var(--mut);font-weight:800}
 @media(min-width:901px){.tb{flex-wrap:nowrap}nav a{padding:8px 11px;font-size:14px}}
-@media(min-width:901px) and (max-width:1380px){.appn{display:none}}
+@media(min-width:901px) and (max-width:1560px){.appn{display:none}}
+/* view as */
+.viewas{width:auto;max-width:150px;min-height:40px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;font:800 13.5px Nunito,sans-serif}
+.viewas option{color:#1b2333;background:#fff}.viewas.on{max-width:260px;background:linear-gradient(135deg,var(--sun),var(--orange));color:#2a1606;border-color:transparent}
+.viewbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--amberbg);border-left:5px solid var(--orange);border-radius:0 14px 14px 0;padding:10px 14px;margin:-8px 0 14px;font-weight:600;position:relative;z-index:5}
+main>.viewbar+.head,main>.viewbar+.hero{margin-top:0}
+@media(max-width:1100px){.viewas{max-width:160px}}
+th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--accent)}th.sortable .arr{margin-left:5px;font-size:10px;opacity:.45}th.sortable.on .arr{opacity:1;color:var(--accent)}
+.baltab td{vertical-align:middle}.balbig{display:inline-block;min-width:52px;text-align:center;font-size:20px;font-weight:900;padding:4px 10px;border-radius:12px;background:var(--violetbg);color:var(--violet)}
+.balbig.zero{background:var(--redbg);color:var(--red)}
 
 </style>
 </head>
@@ -243,7 +252,7 @@ main>.head input,main>.head select{background:#fff;color:#1b2333;border-color:tr
  <a class="logo" href="#today" aria-label="EduBrisk Attendance home"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH4AAAAqCAYAAAB1PO9pAAASt0lEQVR42u2ce3RU9bXHP2cembwzIYGEPEhCEoSAvB+CBC+mUrTYKnDxAS2KxVqWQpdSdKm1uq4WS9V7rVVQY3tBtOjijQ+eQiDlHRIgCYEk5DmZvCaTSTLvmXPuHxMOGWbyolXb2+y1slYyc87vnN/vu3977+93/0CQJEliwP7tTDGwBAPAD9gA8AM2APyADQA/YAPAD9gA8AM2APwNJooiVVUNuN3iwEr/OwG/f/8Znn76HTZt2ocoDoD/XZjdbqesrAyn0/n9AF9f38LmzfsxGtv5/PNDFBZWDKDyLduZM2dYsGABq1evZvHixZSWln73wG/cuBe93oAgwMMP38Wtt6YOIPMtWmtrK5s3b2b58uWkpaUxc+ZMPvjgg+8OeEmSOHIkn337TiFJEmlpCcybNwNBGADn2wY+KSkJlUpFRUUFKSkplJWVfXfANzS0kJ39hWdwhYIVK+YTGRk2gMzfYY2NRo4cycdstnV7TVRUFAUFBWi1WhYtWoTdbic5Obnb61X/6Cr+008PUlfXjEKh4Kc/ncO4cak+11itDvrSFAwK0qBU9s03V616G4vFTmzsIFavfoiIiJCbmsOxYxfYtGmvz+eRkaFkZo5jxowxREVF9HvcCxfKKSgoZcmSOSgU/dtvpaW1vPfeDt56K4GQkEC/14SFhbFixQo2bNjAtGnTKCoqYuXKlf8A4CUJqd2EaGpB0AQiaKMQAjRel+zbd5qvvjoJwLBhMdx3X6bPMDpdM2+8sQWLxdZz1akQeOaZBxkxIrFPr3f1ah1msw2Hw4nb7b5p521rM6PTNXHHHeO9PrdY7GzYsItvvjnHSy890u8oduzYeXbtymXRojsJDAzod/rsi912221kZGSg1+tZvHgx4eHhNwm86MZ19QqOo3uxHdyF2NwgfyWo1KgnziBw7nxUGRMxCRo+//ywTNsMBhPl5TomTrzFa0iHw0lFRR0dHdYeHy0IAjab43sJrSEhQTz77GKfz3NyCnjttU0UFl4lM3Ncv8ZctuxHLFz4H/0Gvb8WHh7eI+C9Ai+2tWLJfhP7iUNIJqOvF7qcOE7n4MjLRRk3DOXdi/jxvOn86b2dSJJEe7uFdes+Zf361d3ujvT0BIYPj+sW+O+rNuhuh82aNY7s7EEUFJT1CLzD4USvNzB4cCTBwRo5bQUFafxe73aL1NQ0AhAbO8jHOb6NszJ+gXdVldGx7jlcpUVdYy9CSBiCJhCcTsR2E4hucLtx11Qg/uW/mfvYM4SteYi33t6KzeagsbGVP/1pG889twS12vdRmZnjWLJkTp9f1uVyU1mpp7S0lpKSarTa0C7OI9yYmTh6tICmJhMAWVkTvRzJbneQk3OetjYLkZGhZGVN8qpD/DlDVVUDer2BIUMivb7bti2HHTuO8vTTD3Dw4FkOH87HbncQEhLIU08tZM6cKaxfv4MLF66yfv0znc+QuHpVx5Ythzh5slh2GICMjGTuv38WM2feilKpxIO70C0zcjicfPbZYbZuPcxjj83j3ntv75VF+aDhbtDR/uqvcFeVez5QKtHcfheBcxcgRA3pBN6Bu6ke+6EvsB/eA6KI5HRgzn6DqT99ioUL7mDzJwcAOH36EpWVetLTE/8uD7XZHJ05Ns8rTSgUAlFREVit9huhYseOo1y44JnHhAlpXsBbLHb++tcDVFU1kJYW7wW8xWLj3Xe330CXOrh4sZyIiBCmTBnph06187vffYxGo2blygUMHhxJbu4FVKprhZyAKF7fuZWVep5//kOSk2N4+eVlhIcH43C4qK83cPlyNceOnef222/t1hG7gv7eezv45ptzrFy5kKysSX2izqobSm7MH/5BBl0I0xKyfDWBc+6HGypRZVIaAZNnEnjvg3T8z29wV5aBy4lr+1/42dqPOHGymPJyHWazja++OsWqVTcPvChKZGfvYc+ev8lhT6sNQ6NR0dFhpamptfeJqpQ9VRRefzmdbvbtO+3zDjabHZVKyZkzJSQmDvGKYhaLndDQYN5880liYwcBMHnyLV6pS5KuA3j4cD4RESGsXfuEF3MZMyaFH/xgsk/08oAp+GyGjz/ex8GDZ3nkkbs7QRf6H+odebk4cj07VQgJI+yZVwmYkdXjAOqM8UT81wZMLzyOu/oqosmIdefHLFu2mN/+9iNcLjf795/m5z+f50NFTp0qxmTq8Dvugw9mybTp4sVydu/2gK7RqHnoobu4445xBASoMZnMHD9+kU8+OdBjLuwJ+BvXKihIw1tvPeUT6ltb29mz5zjZ2V9gNlt59NF75IUWBIHly++VQe/Oga9Ze7sZURRxu8U+UFbJTwS08/bbW8nJKeDJJxdw993T+gy6N/AuF9ZtG6EzrATOXUDA9DuvP7rdhP3oXpznjiNZzKhGjUeTNQ9lfDKKmHhCn/otbS+tQLKasR/YSercxcTGDqK2tgmr1c7p08XMnj3R6+FFRRUUFfnX8O+++zYZ+L17T+NyuTs/n97JhT2THDo0ipEjh7F165EeWYBK1XfmqlQqSEuL9/vdyJFJvPDCB+zbd5q5c6cRFxeNKIpyvdETS+nqmLNmjefAgbM8/fQ7LFkyh7i4aKKjtXIxeOOO7+qgZrOVDz/cw/79Z3jggTuZO3dqv0D3Al5saUSsq/bkzTAtwUtWyE8S21ppf2kFzssXoJMjO/KOYzuwg7BnXkM9/jZUo8ajGnkrzvyTIEkE5x8hIWEItbVNABQUlPkA31dRqL7eIP89f/4sGfQbF7Y3MG/cwV13YF8tLCyYH/94Jq+/vhmdrrkTeAmNJgCNRt1jVOmaq8eOTeXZZxfz/vu7+M1vsomICCE6WsuwYTH88IdTmTTpFr9VfUeHhXXr/srx44UIgifHCzehh18HvtWIaGrxhO/pdyKEhF3jGpjfew1ncb5P+BEb6uhYv5aIP2xEEa5FM3OOB3jAXZTHyFH/ycmTHmZQXd3gE4qXLftRr1W9JHkvWHc8uLfJ33gmQJIkbpYlZWSkIIoSLS1tsnMqFEKvilzX56lUSmbNGsf06aMpLa2luLiS/PxSLl2q4vDhfBYtms3SpXMJCFAjSRKCAG1tFjZu3EtBQSlPPPETmppaOXjwLHPnTiMtLeHmgJecdiSHJ1Qq44dd33HNDbiKC7rfkboqxNoKFBkTUCanX5+k2Ux0RFAX+uSU6Up/TKlUMHjwdfp08mQR8+bN6PU+QRC8nKS+3kBMTOQNIEg35UR2u2edAgLUMvCCIPR6n7/qXK1WkZGRTEZGMvPnz6KlpY09e47z2WeHmDAhncmTRyJJ0NFhY926TzGZOnjhhZ8xdeoobDYHRUUVfPTRl6xd+4t+ravCayU6XVLo4rmS1YxkNXfvxQ47bn2t577AoC6k24lGKXhN+mZCK8D06aPl3zdt2kde3mXsdqe8kysq6vzKtMOGxcq/X6OBkiTR0WFFr2+Wx+ivuHPs2HkCAwMYOjSq8x2kXinUjTnev0ytIDpay6OP3kNERCjl5XXyMy0WGzabnVdeWca0aRkIgkBQkIZf/vI+Cguv8uWXJ/ol9Mg7XgjQIGg0SFYL7oa661cEaECt6WlGCOFaD7iN+i73BWBos3mFthsr66+/Pkle3uVuhx46NIo1ax4mM3MsI0YkcuVKDc3Nrbz88p9JTIxBo1HjdovU1jb6BXHGjNFs3XpY7iNculRFcHAgFosNg6ENo7G938pYcXEVu3f/jfj4wcTHR3feL/YosFwH3rvjptWGylGjq126VElbm1lmCJIkERkZxosvLiUjw7vjdsstw5g9eyJbthxi8uSRXlGtb8AHhyIEhyJZLTjOHgOXE1RqFJFRKIcmIDbX+59QcCiSsRnn+dPY/3bweogemkhtw3V+rdWG+qh3er0Bvd7QY8PkWkh99tnFvPLKX6iubsBstlFSUuW1qP521Pjx6cyePYGjR8/jcLgoK9N5CT8KheA3Ctlsdn7/+0/8hHgnJ04UERQUwCOP3ENYWLAcdfzx7J6Kuzff/Izq6gamTBlJSspQkpJiEQSB4uJKtm3LISkpllGjkuR6SqNRM2hQuF+a+sQT9/H44+vYvTuX5cvv7R/wisGxKIYMRTQ0ItbrsB3c7VHrgkIIeXwNpjWP+g35krmd9jee95VXJ8zk8vbrR3+uTSIgQE1KSlyv3TlA3lEAyclDWbv2F5w4UciRIwVcvlyNy+Vm+PA47r13BgcOnMVmcxAbOwil8npk+dWvFpGWlsD27TkYDG1otaGMGJHIzJljyc29gMHQRmJiTJcmRwiJiTFeTtLebqGjw0Jy8lDuu28mWVmTSU2N95KSezdvJ1u1aiFVVfXk5l5g27Yj1NcbEUWR+PhoHnooi8zMsbI0LIr0WIgGB2tYtWohr732MZMm3cLEiSN6f5uu/1rWuusTzO++2lngJRHx+kcoYjwTdJUWYV6/Fnd9LZLN2uObKCKjMD63ntXPfUhrawcKhcAHH6zptiEzYD1bR4cVURQJDw/p9TqHw+k3MvQIvGS30bryAdwVV0AQUI+dStjzb6CI7Mxllg7EVkOvwAsh4fx5zzm2bDmIJMHo0Sn88Y+rvKrewsIKdLpGpk8f43dCer0BtVpFdLTvoQeLxUZRUQVTpoy6qYW0Wu3odE39pkDXZFKDoY2oqHBqahp7FG36Yk6ni/z8K0ydmtHjdRUVeiIjw9BqQ/8hzuRFPAVNIKErXkAIDQdJwnn+FKaVD2I/uhd3fS0goIxJQJmQgiI6BiE4FFXqKJ+fOqea7dtzkCQPHZs/f5YMuihK7Nx5DKOxjeHD4+W8b7HYqKtrlsOmwWCS5Vyn00VdXbPciLHZHBQUlFJZWY/T6ZKbFc3NJvl4Un29gbq6Znlux46d58SJQvkdrhV2DoeTpqZWamoa5RzsdotUVdWj0zX58P+2NjOFhVdlfeKaIzU3XxtD8mq1Njeb5HTQ3m7Bbndisdiw253Y7U6cThdFRZVe49fXG+RxnE4XVVX1lJRUyc0pu91JRYXea35ms2f9+noIxUdxUI+ZROgvn0folDjdDTraX/81ptVLMf36Z5h+vdTzs3op1q3/67cge/PNLXKVnZg4hAkTRnhp1FarnczMcaSnJ8g96h07jmI0tvP116d8xty5M5f2dot8ugegqqoRo7GNzz47BEBtbROHDuV1ybsix48XUlPTIDderoFoszkoL9d1dsnqOXu2hOLiSlll3LUrl7o6Axs3fu1XBr54sZwrV2pITfWkrvJyHbt25XLqVDFXrtTIcrReb+D06WIaGozYbA6++eYc5eU6Dh48S0lJFQaDyUcf+OKL45SV6cjLK5F1i8ZGI5WV9TIt3rLlICZTB5s27ZPv3b49h5YW/+vXJ+BRKtHc9RPCX/8zquG3eMpRlwuxsQ5XaTHOwjxcl87jri5HPda7i2Q0tvPuuzvkVqhareKRR+7xCk8KhQKz2eZV4TqdLgoKyqitbfRp5DidLsrKaqms1HvJrqmpcYwfn05LSzuiKOJyuZkwIZ2QkEBEUWT//jOUltbS2OhhFoMHa4mLi5bpkcPhkn8fPjyO5ORYrFY7kuTpk0+blkFEhP+wmpoaT2RkmLybJclz1Cw9PQGdrkkOzampcaSkxNHa2kFoaBDNzSZ0uiYaGoxUVOh9cnFdXTNVVfWYTB2yClhd3cDIkUmMHp0iR0ZBEBg3Lk2mx3a7g4sXr6LTNXZ7Jq934IGCglI2HKlC8fwfCX3yRRTRMb43RkSi6qLUlZRU8+KLH3LgwBmZLj388A/IzBzrdV9oaBBjxqTw6acHeP/9XRiNbajVKlJShtLS0k5CwmAfupKenkB5uZ6EhCFyGC0pqSY7+wvS0uL9SqXFxRVeUq1KpeTIkfw+KX633Taa7Ow91NQ0+lXjgoMDmTVrHIcPn+t2nKSkGLZuzSEnJ1/m1unpCdTXGxk+PA6bzeEjP8fHD0ahUGAyWRg2zLPmCQlD2Lx5P+fOXQEkgoMDCQsL5uOP98npSqMJICkpBqOxQ16jfhV3nlBtYc2a97hypYa4uGiWLp3L2DHJBF8tRKWvRGw1gMuJIikN55QsmkxWvvzyBDt3HvMCKytrEitXLuz2uNE/s5nNVhoajOzde4oVK+7/p3s/o7GdxkYjeXmXefjhu25qDB/gd+/O5Z13tsk7xaOVa9FqQ9Fqw4iKiiAwUI3BYKK6uhGDwURbm0UWTwIDNSxfPo977pneY7fqXwH40NAgn2NW/yzAt7S0ER0d0W06uokdb2bDht0cP35RVs76Ymq1irS0BB577Ed9EhAG7Ps1wd9/d+Z2i1y9WseuXbl89dWJXhsL48enMX/+HYwfn0ZwcODAqv6rAt/VTCYz+flXKCqqxGhso73dSlhYEHFx0SQkDGHcuLQ+NwYG7F8I+AH7/2n/B//V9pZiBTsIAAAAAElFTkSuQmCC" alt="EduBrisk"></a>
  <div class="appn"><b>Attendance</b><small>EduBrisk Suite</small></div>
  <nav id="nav" aria-label="Sections"></nav>
- <div class="tr"><button class="icon" data-a="theme" title="Light or dark" aria-label="Switch light or dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+ <div class="tr"><select id="viewAs" class="viewas" data-a2="viewAs" hidden aria-label="View the app as someone else"></select><button class="icon" data-a="theme" title="Light or dark" aria-label="Switch light or dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
  <button class="me" id="meBtn" data-a="signout" title="Sign out"></button></div>
 </div></header>
 <main id="main"></main>
@@ -329,7 +338,7 @@ const SEED_TEAM=[
  ["arwa.f@edubrisk.com","Arwa Feroze","Customer Engagement","admin",["Arwa Feroze","Arwa"]],
  ["sonydas.c@edubrisk.com","Sony Das","Customer Engagement","member",["Sony"]],
  ["sana.n@edubrisk.com","Sana Nazrin","Customer Engagement","member",["Sana Nazrin","Sana"],{weeklyOff:"flex"}],
- ["ashly.s@edubrisk.com","Ashly Sara Jose","Customer Engagement","member",["Ashly Sara Jose","Ashly Sara"]],
+ ["ashly.s@edubrisk.com","Ashly Sara Jose","Customer Engagement","member",["Ashly Sara Jose","Ashly Sara"],{active:false}],
  ["johncy.g@edubrisk.com","Johncy George","Customer Engagement","member",["Johncy George","Johncy"]],
  ["krishnadas@edubrisk.com","Krishnadas Saiju","Leadership","hr",[]],
  ["finance@edubrisk.com","Diya Elizabeth","Finance","admin",["Diya Elizabeth","Diya"]],
@@ -351,17 +360,18 @@ const SEED_TEAM=[
  ["alifiya.k@edubrisk.com","Alifiya","Computer Science","member",["Alifiya A","Alifiya"]],
  ["prasanth.p@edubrisk.com","Prasanth P K","Primary","member",["Prasanth"]],
  ["rakhy.r@edubrisk.com","Rakhy Ravindran","Primary","member",["Rakhi","Rakhy"]],
- ["fousia.s@edubrisk.com","Fousia Shairaj","Primary","member",["Fousia","Fousia (Half day)","Fousia (HD)"]],
+ ["fousia.s@edubrisk.com","Fousia Shairaj","Primary","member",["Fousia","Fousia (Half day)","Fousia (HD)"],{active:false}],
  ["niharika.g@edubrisk.com","Niharika Gupta","Primary","member",["Niharikha"]],
- ["sameer.m@edubrisk.com","Sameer Muhammad","Primary","member",["Mohammed Sameer","Sameer"]],
+ ["sameer.m@edubrisk.com","Sameer Muhammad","Primary","member",["Mohammed Sameer","Sameer"],{active:false}],
  ["srinidhimurugesan@edubrisk.com","Srinidhi Murugesan","Primary","member",["Srinidhi"]],
  ["amuktha.m@edubrisk.com","Amuktha Malyada S.K","Primary","member",["Amuktha"]],
  ["seena.s@edubrisk.com","Seena Sajil","Primary","member",["Maria Paul"],{monthlyCL:3,carryForward:false}],
  ["media@edubrisk.com","Rini Thomas","Media","member",["Rini Thomas","Rini"]]];
 
-// Company holidays in 2026, from the month tabs of the attendance sheet (days most of the team was marked HO/NH on a working day).
-const SEED_HOLIDAYS=[["2026-01-01","New Year’s Day","national"],["2026-01-26","Republic Day","national"],["2026-03-21","Eid ul-Fitr","festival"],["2026-04-03","Good Friday","festival"],
- ["2026-04-15","Vishu","festival"],["2026-05-01","May Day","national"],["2026-08-15","Independence Day","national"],["2026-08-26","Thiruvonam (Onam)","festival"],["2026-10-02","Gandhi Jayanti","national"],["2026-10-20","Vijayadashami","festival"]];
+// Official 2026 holiday list (14 days).
+const SEED_HOLIDAYS=[["2026-01-01","New Year’s Day","national"],["2026-01-26","Republic Day","national"],["2026-03-21","Id-ul-Fitr (Ramzan)","festival"],["2026-04-03","Good Friday","festival"],
+ ["2026-04-15","Vishu","festival"],["2026-05-01","May Day","national"],["2026-08-15","Independence Day","national"],["2026-08-26","Thiruvonam","festival"],["2026-08-27","Third Onam","festival"],
+ ["2026-09-04","Janmashtami","festival"],["2026-10-02","Gandhi Jayanthi","national"],["2026-10-20","Dussehra / Vijayadasami","festival"],["2026-11-08","Diwali","festival"],["2026-12-25","Christmas","festival"]];
 /* ================= state ================= */
 const S={B:null,user:null,uid:null,me:null,team:[],tById:{},policy:{...POLICY_DEF},hol:{},days:{},req:[],ri:{},ovr:{},legacy:{},
   route:'today',loaded:{},regYm:null,regDept:'',regQ:'',regMode:'grid',teamDay:null,teamDept:'',teamF:'',myYm:null,mySel:null,setupTab:'people',holYear:null,imp:null,reqDraft:null,apprTab:'pending',memo:new Map()};
@@ -369,9 +379,11 @@ const P=()=>S.policy;
 const role=()=>S.me?.role||'member';
 const isAdmin=()=>role()==='admin';
 const seesAll=()=>['admin','hr','approver'].includes(role());
-const approverFor=uid=>S.tById[uid]?.approverId||P().defaultApprover||'';
-const canDecide=r=>r.uid!==S.uid&&(isAdmin()||(role()==='approver'&&approverFor(r.uid)===S.uid));
-const isApproverForSomeone=()=>isAdmin()||(role()==='approver'&&S.team.some(m=>m.id!==S.uid&&m.active!==false&&approverFor(m.id)===S.uid));
+// Leave approvers: only Diya, Saiju (Krishnadas) and Swapna (also anyone given the Approver role). They can decide anyone's request except their own.
+const LEAVE_APPROVERS=['finance@edubrisk.com','krishnadas@edubrisk.com','swapna.c@edubrisk.com'];
+const canApprove=()=>!S.viewAs&&(LEAVE_APPROVERS.includes(S.uid)||role()==='approver');
+const canDecide=r=>canApprove()&&r.uid!==S.uid;
+const seesApprovals=()=>canApprove()||isAdmin()||(S.viewAs&&(LEAVE_APPROVERS.includes(S.uid)||role()==='approver'||role()==='admin'));
 const nameOf=id=>S.tById[id]?.name||id||'';
 const activeTeam=()=>S.team.filter(m=>m.active!==false);
 const depts=()=>uniq(S.team.map(m=>m.dept).filter(Boolean)).sort();
@@ -457,6 +469,20 @@ function reqWhen(r){if(r.type==='leave')return r.from===r.to?fmtDw(r.from):fmtD(
   return fmtDw(r.date)}
 const statusPill=s=>`<span class="pill ${({pending:'s-pend',approved:'s-ok',rejected:'s-rej',cancelled:'s-can'})[s]||''}">${esc(s[0].toUpperCase()+s.slice(1))}</span>`;
 
+/* ================= View as (admins) ================= */
+// An admin sees the app exactly as another person does. Nothing can be saved while viewing.
+const realAdmin=()=>S.realMe?.role==='admin';
+function enterView(uid){if(!realAdmin()||!S.tById[uid])return;if(uid===S.realUid)return exitView();
+  if(!S.viewAs)S.Breal=S.B;
+  const block=()=>Promise.reject(new Error('You’re viewing as '+nameOf(uid)+'. Nothing can be saved while you’re viewing. Click “Back to my view”.'));
+  S.B={...S.Breal,set:block,update:block,add:block,del:block,batchSet:block};
+  if(S.viewUnsub)try{S.viewUnsub()}catch(e){}
+  S.viewAs=uid;S.uid=uid;S.me=S.tById[uid];S.mySel=null;S.myYm=null;S.memberId=null;
+  S.viewUnsub=S.Breal.listen({col:'days',where:[['uid','==',uid]]},docs=>{for(const d of docs)S.days[d.id]=d;render()},()=>{});
+  S.route='today';location.hash='today';window.scrollTo(0,0);render()}
+function exitView(){if(S.viewUnsub)try{S.viewUnsub()}catch(e){}S.viewUnsub=null;if(S.Breal)S.B=S.Breal;S.viewAs=null;S.uid=S.realUid;S.me=S.tById[S.realUid]||S.realMe;S.mySel=null;S.myYm=null;S.memberId=null;render()}
+const roleDept=m=>[ROLES[m.role]||'Member',m.dept].filter(Boolean).join(' · ');
+
 /* ================= UI scaffolding ================= */
 function toast(m,err){const t=$('#toast');t.textContent=m;t.className='on'+(err?' err':'');clearTimeout(toast._t);toast._t=setTimeout(()=>t.className='',err?6000:2600)}
 const errMsg=e=>e?.code==='permission-denied'?'That wasn’t allowed. Check your role, or that your computer clock is right (check-in uses the server time).':(e?.message||String(e));
@@ -467,12 +493,14 @@ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ov').classList.contains('on'))closeOv()});
 
 function navItems(){const n=[['today','Today'],['mine','My attendance'],['requests','Requests']];
-  if(isApproverForSomeone()){const c=S.req.filter(r=>r.status==='pending'&&canDecide(r)).length;n.push(['approvals','Approvals',c])}
+  if(seesApprovals()){const c=canApprove()?S.req.filter(r=>r.status==='pending'&&canDecide(r)).length:0;n.push(['approvals','Approvals',c])}
   if(seesAll())n.push(['team','Who’s in'],['register','Team attendance'],['members','Members']);
   n.push(['holidays','Holidays']);if(isAdmin())n.push(['setup','Setup']);return n}
 function drawTop(){const n=navItems();if(!n.some(x=>x[0]===S.route))S.route='today';
   $('#nav').innerHTML=n.map(([id,l,c])=>`<a href="#${id}" class="${S.route===id?'on':''}">${esc(l)}${c?`<span class="bdg">${c}</span>`:''}</a>`).join('');
-  $('#meBtn').innerHTML=`<span class="av">${esc(initials(S.me?.name||S.uid))}</span><span class="nm">${esc((S.me?.name||S.uid).split(' ')[0])}</span>`}
+  const me=S.realMe||S.me;$('#meBtn').innerHTML=`<span class="av">${esc(initials(me?.name||S.realUid))}</span><span class="nm">${esc((me?.name||S.realUid||'').split(' ')[0])}</span>`;
+  const va=$('#viewAs');if(va){if(!realAdmin()){va.hidden=true}else{va.hidden=false;va.classList.toggle('on',!!S.viewAs);
+    va.innerHTML=`<option value="">${S.viewAs?'Back to my view':'View as…'}</option>`+activeTeam().filter(m=>m.id!==S.realUid).map(m=>`<option value="${esc(m.id)}"${m.id===S.viewAs?' selected':''}>${esc(m.name)} · ${esc(roleDept(m))}</option>`).join('')}}}
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==S.route){if(h==='members')S.memberId=null;S.route=h;render()}});
 let rT=0;function render(){cancelAnimationFrame(rT);rT=requestAnimationFrame(render_)}
 function render_(){if(!S.me)return;S.memo=new Map();drawTop();const m=$('#main');
@@ -480,7 +508,7 @@ function render_(){if(!S.me)return;S.memo=new Map();drawTop();const m=$('#main')
   const V={members:vMembers,today:vToday,mine:vMine,requests:vRequests,approvals:vApprovals,team:vTeam,register:vRegister,holidays:vHolidays,setup:vSetup}[S.route]||vToday;
   const ae=document.activeElement,aid=ae&&ae.id,sel=aid&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
   const keep={};$$('textarea[id],input[type=text][id],input[type=search][id]',m).forEach(x=>keep[x.id]=x.value);
-  m.innerHTML=(S.err?`<div class="note err">${esc(S.err)}</div>`:'')+V();
+  m.innerHTML=(S.viewAs?`<div class="viewbar"><span>Viewing the app as <b>${esc(S.me?.name||S.uid)}</b> · ${esc(roleDept(S.me||{}))}. This is exactly what they see. Nothing can be saved while you’re viewing.</span><button class="sm" data-a="exitView">Back to my view</button></div>`:'')+(S.err?`<div class="note err">${esc(S.err)}</div>`:'')+V();
   for(const id in keep){const x=document.getElementById(id);if(x&&x.dataset.keep!=='0'&&x.value!==keep[id]&&x.dataset.fresh!=='1')x.value=keep[id]}
   if(aid){const x=document.getElementById(aid);if(x){x.focus();if(sel&&x.setSelectionRange)try{x.setSelectionRange(...sel)}catch(e){}}}}
 
@@ -625,18 +653,25 @@ function collectReq(t){const v=id=>($('#'+id)?.value||'').trim();const today=tod
   return r}
 
 /* ================= Approvals ================= */
-function vApprovals(){const mine=S.req.filter(r=>canDecide(r));const pend=mine.filter(r=>r.status==='pending').sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
-  const done=(isAdmin()?S.req:mine).filter(r=>r.status!=='pending').sort((a,b)=>(b.decidedAt||b.createdAt||0)-(a.decidedAt||a.createdAt||0)).slice(0,60);const tab=S.apprTab;
+function vApprovals(){const ro=!canApprove();const mine=S.req.filter(r=>r.type!=='weekoff');const pend=mine.filter(r=>r.status==='pending').sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  const done=mine.filter(r=>r.status!=='pending').sort((a,b)=>(b.decidedAt||b.createdAt||0)-(a.decidedAt||a.createdAt||0)).slice(0,60);const tab=S.apprTab;
   const row=r=>{const ym=(r.from||r.date||todayKey()).slice(0,7);const b=balNow(r.uid,ym);
     return `<tr><td><b>${esc(nameOf(r.uid))}</b><div class="mut sm">${esc(S.tById[r.uid]?.dept||'')}</div></td><td>${esc(REQ_TYPES[r.type])}${r.leaveType?` · <b>${r.leaveType}</b>`:''}</td><td>${esc(reqWhen(r))}</td><td class="n">${reqDays(r)?fmtN(reqDays(r)):''}</td><td class="pre" style="max-width:280px">${esc(r.reason)}</td>
     <td class="sm">${['leave','half'].includes(r.type)?`Leave left ${ymLabel(ym).split(' ')[0]}: <b>${fmtN(b.left)}</b><br>Comp off: <b>${fmtN(b.coLeft)}</b>`:r.type==='rh'?`RH used: <b>${rhUsed(r.uid,r.date.slice(0,4))}/${P().rhAllowed}</b>`:''}
      ${r.type==='leave'&&['CL','EL'].includes(r.leaveType)&&reqDays(r)>b.left?'<div class="b" style="color:var(--red)">More than the balance</div>':''}${r.type==='leave'&&r.leaveType==='CO'&&reqDays(r)>b.coLeft?'<div class="b" style="color:var(--red)">More comp off than earned</div>':''}</td>
-    ${tab==='pending'?`<td style="min-width:220px"><input type="text" id="dn_${r.id}" placeholder="Note (optional)" style="margin-bottom:6px"><div class="row"><button class="ok sm" data-a="decide" data-v="approved" data-id="${r.id}">Approve</button><button class="dan sm" data-a="decide" data-v="rejected" data-id="${r.id}">Reject</button></div></td>`
-     :`<td>${statusPill(r.status)}<div class="mut sm">${esc(nameOf(r.decidedBy))} ${fmtTs(r.decidedAt)}</div>${r.decisionNote?`<div class="sm">${esc(r.decisionNote)}</div>`:''}${isAdmin()&&r.status==='approved'?`<button class="sm" data-a="revoke" data-id="${r.id}" style="margin-top:4px">Cancel this approval</button>`:''}</td>`}</tr>`};
-  const list=tab==='pending'?pend:done;
-  return `<div class="head"><div><h1>Approvals</h1><p class="mut">${isAdmin()?'As an admin you can decide any request except your own.':'Requests from the people you approve for.'}</p></div></div>
+    ${tab==='pending'?(!canDecide(r)?`<td>${statusPill('pending')}<div class="mut sm">${ro?'Waiting for Diya, Saiju or Swapna':'Your own request – another approver decides'}</div></td>`:`<td style="min-width:220px"><input type="text" id="dn_${r.id}" placeholder="Note (optional)" style="margin-bottom:6px"><div class="row"><button class="ok sm" data-a="decide" data-v="approved" data-id="${r.id}">Approve</button><button class="dan sm" data-a="decide" data-v="rejected" data-id="${r.id}">Reject</button></div></td>`)
+     :`<td>${statusPill(r.status)}<div class="mut sm">${esc(nameOf(r.decidedBy))} ${fmtTs(r.decidedAt)}</div>${r.decisionNote?`<div class="sm">${esc(r.decisionNote)}</div>`:''}${canDecide(r)&&r.status!=='pending'?`<div class="row" style="margin-top:6px"><button class="sm" data-a="reopen" data-id="${r.id}">Move back to waiting</button>${r.status==='approved'?`<button class="sm" data-a="revoke" data-id="${r.id}">Cancel this approval</button>`:''}</div>`:''}</td>`}</tr>`};
+  const list=tab==='pending'?pend:done.slice(0,80);
+  return `<div class="head"><div><h1>Approvals</h1><p class="mut">${ro?'View only. Requests are approved by Diya, Saiju or Swapna.':'You can approve or reject anyone’s request except your own.'}</p></div></div>
   <div class="tabs"><button class="${tab==='pending'?'on':''}" data-a="apprTab" data-v="pending">Waiting (${pend.length})</button><button class="${tab==='done'?'on':''}" data-a="apprTab" data-v="done">Decided</button></div>
   ${list.length?`<div class="tw"><table><thead><tr><th>Person</th><th>Request</th><th>When</th><th class="n">Days</th><th>Reason</th><th>Balance</th><th>${tab==='pending'?'Decision':'Status'}</th></tr></thead><tbody>${list.map(row).join('')}</tbody></table></div>`:`<p class="mut">${tab==='pending'?'Nothing waiting. ':'No decisions yet.'}</p>`}`}
+
+/* ================= sortable tables ================= */
+S.sort={team:{k:'name',d:1},mem:{k:'name',d:1},bal:{k:'bal',d:-1}};
+function sortBy(rows,t,get){const{k,d}=S.sort[t];const g=get[k]||(()=>'');return rows.slice().sort((a,b)=>{let x=g(a),y=g(b);if(x==null||x==='')x=d>0?Infinity:-Infinity;if(y==null||y==='')y=d>0?Infinity:-Infinity;
+  if(typeof x==='number'||typeof y==='number'){x=typeof x==='number'?x:-Infinity;y=typeof y==='number'?y:-Infinity;return (x-y)*d}return String(x).localeCompare(String(y))*d})}
+const sth=(t,k,label,cls='')=>{const o=S.sort[t];const on=o.k===k;return `<th class="sortable${cls?' '+cls:''}${on?' on':''}" data-a="sort" data-t="${t}" data-k="${k}" title="Sort">${label}<span class="arr">${on?(o.d>0?'▲':'▼'):'↕'}</span></th>`};
+const STATUS_ORDER={in:1,out:2,lv:3,no:4,off:5};
 
 /* ================= Team today ================= */
 function teamStatus(uid,k){const r=dayCode(uid,k);
@@ -652,13 +687,19 @@ function teamStatus(uid,k){const r=dayCode(uid,k);
 function teamCounts(k){const c={in:0,out:0,no:0,lv:0,off:0};for(const m of activeTeam())c[teamStatus(m.id,k)[0]]++;return c}
 function vTeam(){const k=S.teamDay||todayKey();ensureMonth(k.slice(0,7));const c=teamCounts(k);
   let people=activeTeam();if(S.teamDept)people=people.filter(m=>m.dept===S.teamDept);if(S.teamF)people=people.filter(m=>teamStatus(m.id,k)[0]===S.teamF);
+  if(S.teamQ){const q=S.teamQ.toLowerCase();people=people.filter(m=>(m.name+' '+m.id+' '+m.dept+' '+(S.days[m.id+'_'+k]?.agenda||'')).toLowerCase().includes(q))}
+  const repOf=m=>{const d=S.days[m.id+'_'+k];return !d?.inAt?'':d.report?'Added':'Pending'};
+  if(S.teamRep)people=people.filter(m=>S.teamRep==='none'?!repOf(m):repOf(m)===S.teamRep);
   const off=offKind(k);
   return `<div class="head"><div><h1>Who’s in ${k===todayKey()?'today':'on '+fmtD(k)}</h1><p class="mut">${fmtD(k,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}${off?' · '+(off==='HO'?'off day':'holiday: '+esc(S.hol[k]?.name||'')):''}</p></div>
    <div class="row"><input type="date" id="tDay" value="${k}" max="${todayKey()}" data-a2="teamDay"><select data-a2="teamDept"><option value="">All departments</option>${depts().map(d=>`<option${d===S.teamDept?' selected':''}>${esc(d)}</option>`).join('')}</select></div></div>
   <div class="kpis">${[['in','Checked in'],['out','Checked out'],['no','Not checked in'],['lv','On leave'],['off','Off / holiday']].map(([f,l])=>`<div class="kpi k-${f} click${S.teamF===f?' on':''}" data-a="teamF" data-v="${f}"><b>${c[f]}</b><span>${l}</span></div>`).join('')}</div>
-  <div class="tabs" style="margin-top:0"><button class="${S.teamMode!=='table'?'on':''}" data-a="teamMode" data-v="board">Board</button><button class="${S.teamMode==='table'?'on':''}" data-a="teamMode" data-v="table">Table</button></div>
-  ${S.teamMode==='table'?`<div class="tw"><table><thead><tr><th>Name</th><th>Department</th><th>Status</th><th>In</th><th>Out</th><th class="n">Hours</th><th>Agenda</th><th>Work report</th></tr></thead><tbody>
-  ${people.map(m=>{const r=dayCode(m.id,k),st=teamStatus(m.id,k),d=r.day;return `<tr class="click" data-a="showDay" data-u="${esc(m.id)}" data-k="${k}"><td><b>${esc(m.name)}</b></td><td>${esc(m.dept)}</td><td><span class="pill ${st[2]}">${esc(st[1])}</span>${r.perm?' <span class="pill s-pend">permission</span>':''}</td>
+  <div class="bar"><div class="tabs" style="margin:0"><button class="${S.teamMode!=='table'?'on':''}" data-a="teamMode" data-v="board">Board</button><button class="${S.teamMode==='table'?'on':''}" data-a="teamMode" data-v="table">Table</button></div>
+   <input type="search" id="teamQ" placeholder="Search name, department or agenda" value="${esc(S.teamQ||'')}" data-a2="teamQ" style="max-width:300px">
+   <select data-a2="teamRep"><option value="">Any work report</option><option value="Added"${S.teamRep==='Added'?' selected':''}>Report added</option><option value="Pending"${S.teamRep==='Pending'?' selected':''}>Report pending</option><option value="none"${S.teamRep==='none'?' selected':''}>Not checked in</option></select>
+   ${S.teamF||S.teamQ||S.teamRep||S.teamDept?'<button class="sm" data-a="teamClear">Clear filters</button>':''}<span class="mut sm">${people.length} shown</span></div>
+  ${S.teamMode==='table'?`<div class="tw"><table><thead><tr>${sth('team','name','Name')}${sth('team','dept','Department')}${sth('team','status','Status')}${sth('team','in','In')}${sth('team','out','Out')}${sth('team','hours','Hours','n')}${sth('team','agenda','Agenda')}${sth('team','report','Work report')}</tr></thead><tbody>
+  ${sortBy(people,'team',{name:m=>m.name,dept:m=>m.dept,status:m=>STATUS_ORDER[teamStatus(m.id,k)[0]],in:m=>dayCode(m.id,k).inAt||'',out:m=>dayCode(m.id,k).outAt||'',hours:m=>dayCode(m.id,k).worked??'',agenda:m=>S.days[m.id+'_'+k]?.agenda||'',report:m=>repOf(m)}).map(m=>{const r=dayCode(m.id,k),st=teamStatus(m.id,k),d=r.day;return `<tr class="click" data-a="showDay" data-u="${esc(m.id)}" data-k="${k}"><td><b>${esc(m.name)}</b></td><td>${esc(m.dept)}</td><td><span class="pill ${st[2]}">${esc(st[1])}</span>${r.perm?' <span class="pill s-pend">permission</span>':''}</td>
    <td>${fmtT(r.inAt)}</td><td>${fmtT(r.outAt)}${r.sessions.length>1?`<div class="mut sm">${r.sessions.length} sessions</div>`:''}</td><td class="n">${r.worked??''}</td><td class="clip">${esc(d?.agenda||'')}</td><td>${d?.inAt?(d.report?'<span class="pill s-ok">Added</span>':'<span class="pill s-pend">Pending</span>'):''}</td></tr>`}).join('')||'<tr><td colspan="8" class="mut">Nobody here.</td></tr>'}</tbody></table></div>`
   :[['in','Checked in'],['out','Checked out'],['lv','On leave'],['no','Not checked in'],['off','Off / holiday']].map(([f,l])=>{const g=people.filter(m=>teamStatus(m.id,k)[0]===f);if(!g.length)return'';
     return `<h3 class="grp g-${f}">${l} <span>${g.length}</span></h3><div class="board">${g.map(m=>{const r=dayCode(m.id,k),st=teamStatus(m.id,k);return `<button class="person p-${f}" data-a="showDay" data-u="${esc(m.id)}" data-k="${k}"><span class="av">${esc(initials(m.name))}</span><span class="pi"><b>${esc(m.name)}</b><small>${esc(m.dept)}</small><small class="st">${r.inAt?(r.sessions.length>1?r.worked+' h · '+r.sessions.length+' sessions':fmtT(r.inAt)+(r.outAt?' – '+fmtT(r.outAt):'')):esc(st[1])}${r.day?.inAt&&!r.day.report?' · report pending':''}</small></span></button>`}).join('')}</div>`}).join('')||'<p class="mut">Nobody here.</p>'}`}
@@ -674,14 +715,20 @@ function ensureMonth(ym){if(!seesAll()||subMonths.has(ym)||!S.B)return;subMonths
   unsubs.push(S.B.listen({col:'days',where:[['ymd','>=',ymdOf(ds[0])],['ymd','<=',ymdOf(ds[ds.length-1])]]},docs=>{for(const k in S.days)if(S.days[k].date?.startsWith(ym)&&S.days[k].uid!==S.uid)delete S.days[k];for(const d of docs)S.days[d.id]=d;render()},fail))}
 function regPeople(ym){let p=S.team.filter(m=>m.active!==false||Object.keys(S.legacy).some(k=>k.startsWith(m.id+'_'+ym)));
   if(S.regDept)p=p.filter(m=>m.dept===S.regDept);if(S.regQ){const q=S.regQ.toLowerCase();p=p.filter(m=>(m.name+' '+m.id).toLowerCase().includes(q))}
-  return p.sort((a,b)=>String(a.dept).localeCompare(String(b.dept))||String(a.name).localeCompare(String(b.name)))}
+  return p.sort((a,b)=>S.regSort==='dept'?(String(a.dept).localeCompare(String(b.dept))||String(a.name).localeCompare(String(b.name))):String(a.name).localeCompare(String(b.name)))}
 function vRegister(){S.regYm=S.regYm||todayKey().slice(0,7);const ym=S.regYm;ensureMonth(ym);const days=monthDays(ym);const people=regPeople(ym);const today=todayKey();const ed=isAdmin();
   const top=`<div class="head"><div><h1>Team attendance</h1><p class="mut">${ymLabel(ym)} · ${people.length} people · dates up to ${fmtD(P().cutoff)} come from the old attendance sheet</p></div>
    <div class="row"><button class="sm" data-a="regYm" data-v="${prevYm(ym)}">‹</button><input type="month" value="${ym}" data-a2="regYm" style="width:auto"><button class="sm" data-a="regYm" data-v="${nextYm(ym)}">›</button><button data-a="export">Export to Excel</button></div></div>
-  <div class="bar"><select data-a2="regDept"><option value="">All departments</option>${depts().map(d=>`<option${d===S.regDept?' selected':''}>${esc(d)}</option>`).join('')}</select><input type="search" id="regQ" placeholder="Search name" value="${esc(S.regQ)}" data-a2="regQ">
+  <div class="bar"><select data-a2="regDept"><option value="">All departments</option>${depts().map(d=>`<option${d===S.regDept?' selected':''}>${esc(d)}</option>`).join('')}</select><input type="search" id="regQ" placeholder="Search name" value="${esc(S.regQ)}" data-a2="regQ"><select data-a2="regSort"><option value="name"${S.regSort!=='dept'?' selected':''}>Sort: name A–Z</option><option value="dept"${S.regSort==='dept'?' selected':''}>Sort: department, then name</option></select>
    <div class="tabs" style="margin:0;border:none"><button class="${S.regMode==='grid'?'on':''}" data-a="regMode" data-v="grid">Day by day</button><button class="${S.regMode==='bal'?'on':''}" data-a="regMode" data-v="bal">Leave balances</button></div></div>`;
-  if(S.regMode==='bal'){const yr=ym.slice(0,4);return top+`<div class="tw"><table><thead><tr><th>Name</th><th>Department</th><th class="n">CL a month</th><th>Carry forward</th><th class="n">EL carried in</th><th class="n">CL used</th><th class="n">EL used</th><th class="n">Left</th><th class="n">Carry to ${ymLabel(nextYm(ym)).split(' ')[0]}</th><th class="n">CO earned</th><th class="n">CO used</th><th class="n">RH ${yr}</th><th class="n">Permissions</th><th class="n">LOP</th></tr></thead><tbody>
-    ${people.map(m=>{const b=balNow(m.id,ym);return `<tr class="click" data-a="member" data-u="${esc(m.id)}"><td><b>${esc(m.name)}</b></td><td>${esc(m.dept)}</td><td class="n">${fmtN(b.A)}</td><td>${m.carryForward===false?'No':'Yes'}</td><td class="n">${fmtN(b.open)}</td><td class="n">${fmtN(b.usedCL)}</td><td class="n">${fmtN(b.usedEL)}</td><td class="n${b.left<0?' b':''}"${b.left<0?' style="color:var(--red)"':''}>${fmtN(b.left)}</td><td class="n">${fmtN(b.carry)}</td><td class="n">${fmtN(b.coEarned)}</td><td class="n">${fmtN(b.coUsed)}</td><td class="n">${rhUsed(m.id,yr)}</td><td class="n">${b.perm}</td><td class="n">${fmtN(b.lop)}</td></tr>`}).join('')}</tbody></table></div>`}
+  if(S.regMode==='bal'){const mon=MON[+ym.slice(5)-1].slice(0,3);
+    const info=m=>{const rows=balances(m.id,ym);const b=rows[rows.length-1];const cl=Math.max(0,b.A-b.usedCL),el=Math.max(0,b.left-cl);const usedM=b.usedCL+b.usedEL+b.coUsed;const usedY=rows.filter(r=>r.ym.slice(0,4)===ym.slice(0,4)).reduce((t,r)=>t+r.usedCL+r.usedEL+r.coUsed,0);return{b,cl,el,usedM,usedY}};
+    const I=new Map(people.map(m=>[m.id,info(m)]));if(!S.sort.bal)S.sort.bal={k:'bal',d:-1};
+    const rows=sortBy(people,'bal',{bal:m=>I.get(m.id).b.total,name:m=>m.name,dept:m=>m.dept,usedM:m=>I.get(m.id).usedM,usedY:m=>I.get(m.id).usedY,lop:m=>I.get(m.id).b.lop});
+    return top+`<div class="tw"><table class="baltab"><thead><tr>${sth('bal','name','Name')}${sth('bal','dept','Department')}${sth('bal','bal','Leave available','n')}<th class="n">Made up of</th>${sth('bal','usedM','Used in '+mon,'n')}${sth('bal','usedY','Used in '+ym.slice(0,4),'n')}${sth('bal','lop','LOP in '+mon,'n')}</tr></thead><tbody>
+    ${rows.map(m=>{const x=I.get(m.id);return `<tr class="click" data-a="member" data-u="${esc(m.id)}"><td><b>${esc(m.name)}</b></td><td>${esc(m.dept)}</td><td class="n"><span class="balbig${x.b.total<=0?' zero':''}">${fmtN(x.b.total)}</span></td>
+      <td class="n sm mut">CL ${fmtN(x.cl)} · EL ${fmtN(x.el)} · CO ${fmtN(x.b.coLeft)}</td><td class="n">${fmtN(x.usedM)}</td><td class="n">${fmtN(x.usedY)}</td><td class="n">${fmtN(x.b.lop)||''}</td></tr>`}).join('')}</tbody></table></div>
+    <p class="mut sm">Leave available = this month’s CL + carried-forward EL + comp off. Used = CL, EL and comp off taken (half days count 0.5). Click a name for the month-by-month detail.</p>`}
   const SUMS=[['P','P'],['CL','CL'],['EL','EL'],['CO','CO'],['Half days','half'],['RH','RH'],['Holidays','hol'],['LOP','LOP'],['Absent','A'],['Off-day work','W'],['No check-out','miss'],['Hours','hours'],['Days payable','payable'],['EL carry','carry']];
   return top+`<div class="tw"><table class="reg${ed?' ed':''}"><thead><tr><th class="nm">Name</th>${days.map(k=>{const o=offKind(k);return `<th class="${o?'wk':''}${k===today?' td':''}" title="${esc(S.hol[k]?.name||'')}">${kp(k).d}<br><span class="sm">${DOW[dowOf(k)][0]}</span></th>`}).join('')}${SUMS.map(([l])=>`<th class="n">${l}</th>`).join('')}</tr></thead><tbody>
   ${people.map(m=>{const s=monthSum(m.id,ym);const b=balNow(m.id,ym);s.hol=s.HO+s.NH+s.FH;s.carry=b.carry;
@@ -705,14 +752,21 @@ function ovrForm(uid,k){const r=dayCode(uid,k);const o=S.ovr[uid+'_'+k];S.ovCtx=
 /* ================= Members ================= */
 function vMembers(){if(S.memberId&&S.tById[S.memberId])return vMember(S.memberId);
   const k=todayKey(),ym=k.slice(0,7);ensureMonth(ym);let ppl=S.team.filter(m=>S.memAll?true:m.active!==false);
-  if(S.memDept)ppl=ppl.filter(m=>m.dept===S.memDept);if(S.memQ){const q=S.memQ.toLowerCase();ppl=ppl.filter(m=>(m.name+' '+m.id+' '+m.dept).toLowerCase().includes(q))}
+  if(S.memDept)ppl=ppl.filter(m=>m.dept===S.memDept);if(S.memSt)ppl=ppl.filter(m=>teamStatus(m.id,k)[0]===S.memSt);if(S.memQ){const q=S.memQ.toLowerCase();ppl=ppl.filter(m=>(m.name+' '+m.id+' '+m.dept).toLowerCase().includes(q))}
   return `<div class="head"><div><h1>Members</h1><p class="mut">${ppl.length} people · ${ymLabel(ym)} so far. Open anyone to see their calendar, hours, work reports, leave and requests.</p></div></div>
   <div class="bar"><select data-a2="memDept"><option value="">All departments</option>${depts().map(d=>`<option${d===S.memDept?' selected':''}>${esc(d)}</option>`).join('')}</select>
-   <input type="search" id="memQ" placeholder="Search name or email" value="${esc(S.memQ||'')}" data-a2="memQ" style="max-width:280px"><label class="ck"><input type="checkbox" data-a2="memAll"${S.memAll?' checked':''}> Include people who left</label></div>
-  <div class="mgrid">${ppl.map(m=>{const s=monthSum(m.id,ym),b=balNow(m.id,ym),st=teamStatus(m.id,k);const pr=S.req.filter(r=>r.uid===m.id&&r.status==='pending').length;
+   <input type="search" id="memQ" placeholder="Search name or email" value="${esc(S.memQ||'')}" data-a2="memQ" style="max-width:280px"><select data-a2="memSt"><option value="">Any status today</option>${[['in','Checked in'],['out','Checked out'],['no','Not checked in'],['lv','On leave'],['off','Off / holiday']].map(([v,l])=>`<option value="${v}"${S.memSt===v?' selected':''}>${l}</option>`).join('')}</select>
+   <label class="ck"><input type="checkbox" data-a2="memAll"${S.memAll?' checked':''}> Include people who left</label><span class="sp"></span>
+   <div class="tabs" style="margin:0"><button class="${S.memMode!=='table'?'on':''}" data-a="memMode" data-v="cards">Cards</button><button class="${S.memMode==='table'?'on':''}" data-a="memMode" data-v="table">Table</button></div></div>
+  ${S.memMode==='table'?(()=>{const info=m=>{const s=monthSum(m.id,ym),b=balNow(m.id,ym);return{s,b,st:teamStatus(m.id,k),pr:S.req.filter(r=>r.uid===m.id&&r.status==='pending').length}};const I=new Map(ppl.map(m=>[m.id,info(m)]));
+   return `<div class="tw"><table><thead><tr>${sth('mem','name','Name')}${sth('mem','dept','Department')}${sth('mem','role','Role')}${sth('mem','status','Today')}${sth('mem','present','Present','n')}${sth('mem','hours','Hours','n')}${sth('mem','leave','Leave left','n')}${sth('mem','lop','LOP','n')}${sth('mem','reports','Reports missing','n')}${sth('mem','reqs','Requests waiting','n')}</tr></thead><tbody>
+   ${sortBy(ppl,'mem',{name:m=>m.name,dept:m=>m.dept,role:m=>ROLES[m.role]||'Member',status:m=>STATUS_ORDER[I.get(m.id).st[0]],present:m=>I.get(m.id).s.P,hours:m=>I.get(m.id).s.hours,leave:m=>I.get(m.id).b.total,lop:m=>I.get(m.id).s.LOP,reports:m=>I.get(m.id).s.repPending,reqs:m=>I.get(m.id).pr}).map(m=>{const x=I.get(m.id);
+     return `<tr class="click" data-a="member" data-u="${esc(m.id)}"><td><b>${esc(m.name)}</b>${m.active===false?' <span class="pill s-can">Left</span>':''}</td><td>${esc(m.dept||'')}</td><td>${esc(ROLES[m.role]||'Member')}</td><td><span class="pill ${x.st[2]}">${esc(x.st[1])}</span></td>
+      <td class="n">${fmtN(x.s.P)}</td><td class="n">${fmtN(x.s.hours)}</td><td class="n b">${fmtN(x.b.total)}</td><td class="n">${fmtN(x.s.LOP)}</td><td class="n">${x.s.repPending||''}</td><td class="n">${x.pr||''}</td></tr>`}).join('')||'<tr><td colspan="10" class="mut">Nobody matches.</td></tr>'}</tbody></table></div>`})():''}
+  ${S.memMode==='table'?'':`<div class="mgrid">${ppl.map(m=>{const s=monthSum(m.id,ym),b=balNow(m.id,ym),st=teamStatus(m.id,k);const pr=S.req.filter(r=>r.uid===m.id&&r.status==='pending').length;
     return `<button class="mcard" data-a="member" data-u="${esc(m.id)}"><div class="mtop"><span class="av p-${st[0]}">${esc(initials(m.name))}</span><span class="mi"><b>${esc(m.name)}</b><small>${esc(m.dept||'')} · ${esc(ROLES[m.role]||'Member')}</small></span></div>
      <div class="row" style="gap:6px"><span class="pill ${st[2]}">${esc(st[1])}</span>${m.active===false?'<span class="pill s-can">Left</span>':''}${pr?`<span class="pill s-pend">${pr} request${pr>1?'s':''} waiting</span>`:''}${s.repPending?`<span class="pill s-no">${s.repPending} report${s.repPending>1?'s':''} missing</span>`:''}</div>
-     <div class="mstats"><div><b>${fmtN(s.P)}</b><span>present</span></div><div><b>${fmtN(s.hours)}</b><span>hours</span></div><div><b>${fmtN(b.total)}</b><span>leave left</span></div><div><b>${fmtN(s.LOP)}</b><span>LOP</span></div></div></button>`}).join('')||'<p class="mut">Nobody matches.</p>'}</div>`}
+     <div class="mstats"><div><b>${fmtN(s.P)}</b><span>present</span></div><div><b>${fmtN(s.hours)}</b><span>hours</span></div><div><b>${fmtN(b.total)}</b><span>leave left</span></div><div><b>${fmtN(s.LOP)}</b><span>LOP</span></div></div></button>`}).join('')||'<p class="mut">Nobody matches.</p>'}</div>`}`}
 function vMember(uid){const m=S.tById[uid];S.memYm=S.memYm||todayKey().slice(0,7);const ym=S.memYm;ensureMonth(ym);const tab=S.memTab||'overview';const k=todayKey();const st=teamStatus(uid,k);
   const reqs=S.req.filter(r=>r.uid===uid).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));const b=balNow(uid,ym);
   const days=monthDays(ym).filter(d=>S.days[uid+'_'+d]||dayCode(uid,d).c);
@@ -724,7 +778,7 @@ function vMember(uid){const m=S.tById[uid];S.memYm=S.memYm||todayKey().slice(0,7
       return `<tr><td class="b" style="white-space:nowrap">${fmtDw(d)}</td><td class="sm">${esc(sessText(r.sessions))}</td><td class="n">${r.worked??''}</td><td class="pre sm" style="max-width:260px">${esc(r.day.agenda||'')}</td><td class="pre sm" style="max-width:340px">${r.day.report?esc(r.day.report):'<span class="pill s-no">Missing</span>'}</td><td class="sm">${r.day.reportAt?fmtTs(r.day.reportAt)+(late?' <span class="pill s-pend">late</span>':''):''}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="mut">No check-ins in the app this month. Days before '+fmtD(P().cutoff)+' come from the old sheet and have no reports.</p>'}`}
   if(tab==='requests')body=reqs.length?`<div class="tw"><table><thead><tr><th>Type</th><th>When</th><th>Leave</th><th class="n">Days</th><th>Reason</th><th>Status</th><th>Note</th></tr></thead><tbody>${reqs.map(r=>`<tr><td>${esc(REQ_TYPES[r.type])}</td><td>${esc(reqWhen(r))}</td><td>${esc(r.leaveType||'')}</td><td class="n">${reqDays(r)?fmtN(reqDays(r)):''}</td><td class="pre" style="max-width:280px">${esc(r.reason)}</td><td>${statusPill(r.status)}${r.decidedBy?`<div class="mut sm">${esc(nameOf(r.decidedBy))}</div>`:''}</td><td>${esc(r.decisionNote||'')}${r.status==='pending'&&canDecide(r)?`<div class="row" style="margin-top:4px"><button class="ok sm" data-a="decide" data-v="approved" data-id="${r.id}">Approve</button><button class="dan sm" data-a="decide" data-v="rejected" data-id="${r.id}">Reject</button></div><input type="text" id="dn_${r.id}" placeholder="Note" style="margin-top:6px">`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">No requests yet.</p>';
   return `<div class="head"><div class="row" style="gap:16px;align-items:center"><span class="bigav p-${st[0]}">${esc(initials(m.name))}</span><div><p class="mut" style="margin:0 0 4px"><a href="#members" data-a="memBack" style="color:#ffd27a">‹ All members</a></p><h1>${esc(m.name)}</h1>
-    <p class="mut">${esc(m.dept||'')} · ${esc(ROLES[m.role]||'Member')} · ${esc(uid)} · approver ${esc(nameOf(approverFor(uid))||'—')}</p></div></div>
+    <p class="mut">${esc(m.dept||'')} · ${esc(ROLES[m.role]||'Member')} · ${esc(uid)}</p></div></div>
    <div class="row"><span class="pill ${st[2]}">${esc(st[1])}</span>${isAdmin()?`<button data-a="person" data-u="${esc(uid)}">Edit person</button>`:''}</div></div>
   <div class="kpis">${[['Leave available',b.total,'lv'],['Present in '+MON[+ym.slice(5)-1],monthSum(uid,ym).P,'out'],['Hours in '+MON[+ym.slice(5)-1],monthSum(uid,ym).hours,'in'],['Reports missing',monthSum(uid,ym).repPending,'no'],['Requests waiting',reqs.filter(r=>r.status==='pending').length,'off']].map(([l,v,f])=>`<div class="kpi k-${f}"><b>${fmtN(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>
   <div class="tabs">${[['overview','Calendar and leave'],['reports','Work reports'],['requests','Requests ('+reqs.length+')']].map(([v,l])=>`<button class="${tab===v?'on':''}" data-a="memTab" data-v="${v}">${l}</button>`).join('')}</div>${body}`}
@@ -737,8 +791,8 @@ function vHolidays(){const yr=S.holYear||todayKey().slice(0,4);const list=Object
     ${isRh?(mineRH.has(d)?statusPill(mineRH.get(d)):d>=today?`<button class="sm" data-a="newReq" data-t="rh" data-k="${d}">Take this day</button>`:''):''}
     ${isAdmin()?`<button class="sm" data-a="holEdit" data-k="${d}">Edit</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">None added yet.</p>';
   return `<div class="head"><div><h1>Holidays ${yr}</h1><p class="mut">Every Sunday and the ${(P().offSaturdays||[]).map(n=>['','1st','2nd','3rd','4th','5th'][n]).join(' and ')} Saturday of each month are off automatically.</p></div>
-   <div class="row"><select data-a2="holYear">${(()=>{const t=+todayKey().slice(0,4);const ys=new Set([+yr]);for(let y=2026;y<=t+5;y++)ys.add(y);Object.keys(S.hol).forEach(d=>ys.add(+d.slice(0,4)));return [...ys].sort()})().map(y=>`<option${String(y)===yr?' selected':''}>${y}</option>`).join('')}</select>${isAdmin()&&SEED_HOLIDAYS.some(([d])=>!S.hol[d])?'<button data-a="holSeed">Load the 2026 holidays from the sheet</button>':''}${isAdmin()?'<button class="pri" data-a="holEdit">Add holiday</button>':''}</div></div>
-  <div class="grid g2"><div class="card"><h3>Public holidays · ${pub.length} of ${P().publicTarget}</h3><p class="mut sm">Off for everyone.</p>${tbl(pub,false)}</div>
+   <div class="row"><select data-a2="holYear">${(()=>{const t=+todayKey().slice(0,4);const ys=new Set([+yr]);for(let y=2026;y<=t+5;y++)ys.add(y);Object.keys(S.hol).forEach(d=>ys.add(+d.slice(0,4)));return [...ys].sort()})().map(y=>`<option${String(y)===yr?' selected':''}>${y}</option>`).join('')}</select>${isAdmin()&&SEED_HOLIDAYS.some(([d,n])=>!S.hol[d]||S.hol[d].name!==n)?'<button data-a="holSeed">Update to the official 2026 list</button>':''}${isAdmin()?'<button class="pri" data-a="holEdit">Add holiday</button>':''}</div></div>
+  <div class="grid g2"><div class="card"><h3>Public holidays · ${pub.length}</h3><p class="mut sm">Off for everyone.</p>${tbl(pub,false)}</div>
   <div class="card"><h3>Restricted holidays · choose up to ${P().rhAllowed}</h3><p class="mut sm">Optional days off. Pick the ones you want; each needs approval. You have used or requested ${rhUsed(S.uid,yr)} in ${yr}.</p>${tbl(rh,true)}</div></div>`}
 function holForm(k){const h=k?S.hol[k]:null;S.ovCtx={kind:'hol',k};openOv(`<h2>${h?'Edit':'Add'} holiday</h2>
   <label class="f" for="hDate">Date</label><input type="date" id="hDate" value="${k||''}"${k?' disabled':''}>
@@ -752,8 +806,8 @@ function vSetup(){const t=S.setupTab;return `<div class="head"><div><h1>Setup</h
   ${t==='people'?vPeople():t==='policy'?vPolicy():vImport()}`}
 function vPeople(){const act=S.team.filter(m=>m.active!==false);
   return `<div class="bar"><b>${act.length} people currently working</b><span class="sp"></span><button data-a="peopleCsv">Copy the list</button><button class="pri" data-a="person" data-u="">Add a person</button></div>
-  <div class="tw"><table><thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Role</th><th>Approver</th><th class="n">CL a month</th><th>Carry forward</th><th>Names in the old sheet</th><th>Status</th></tr></thead><tbody>
-  ${S.team.map(m=>`<tr class="click" data-a="person" data-u="${esc(m.id)}"><td><b>${esc(m.name)}</b></td><td>${esc(m.id)}</td><td>${esc(m.dept)}</td><td>${esc(ROLES[m.role]||m.role)}</td><td>${esc(nameOf(approverFor(m.id)))}${m.approverId?'':' <span class="mut sm">(default)</span>'}</td>
+  <div class="tw"><table><thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Role</th><th class="n">CL a month</th><th>Carry forward</th><th>Names in the old sheet</th><th>Status</th></tr></thead><tbody>
+  ${S.team.map(m=>`<tr class="click" data-a="person" data-u="${esc(m.id)}"><td><b>${esc(m.name)}</b></td><td>${esc(m.id)}</td><td>${esc(m.dept)}</td><td>${esc(ROLES[m.role]||m.role)}</td>
    <td class="n">${fmtN(num(m.monthlyCL,P().monthlyCL))}</td><td>${m.carryForward===false?'No':'Yes'}</td><td class="sm">${esc((m.sheetNames||[]).join(', '))}</td><td>${m.active===false?'<span class="pill s-can">Left</span>':'<span class="pill s-ok">Working</span>'}</td></tr>`).join('')}</tbody></table></div>`}
 function personForm(uid){if(!isAdmin()){if(uid){S.mySel=null;openOv(calendarFor(uid,(S.regYm||todayKey().slice(0,7)),false).replace(/data-a="(myYm|pickDay)"/g,'data-x="$1"')+balanceTable(uid,S.regYm||todayKey().slice(0,7))+'<div class="ft"><button class="pri" data-a="close">Close</button></div>');$('#ovc').style.maxWidth='980px'}return}
   const m=uid?S.tById[uid]:{};S.ovCtx={kind:'person',uid};const apprs=S.team.filter(x=>['admin','approver'].includes(x.role)&&x.active!==false);
@@ -761,9 +815,8 @@ function personForm(uid){if(!isAdmin()){if(uid){S.mySel=null;openOv(calendarFor(
   <label class="f" for="pEmail">Email <small>(their @edubrisk.com Google account)</small></label><input type="text" id="pEmail" value="${esc(uid||'')}"${uid?' disabled':''}>
   <label class="f" for="pName">Name</label><input type="text" id="pName" value="${esc(m.name||'')}">
   <label class="f" for="pDept">Department</label><input type="text" id="pDept" value="${esc(m.dept||'')}" list="deptList"><datalist id="deptList">${depts().map(d=>`<option>${esc(d)}</option>`).join('')}</datalist>
-  <div class="row"><div class="sp"><label class="f" for="pRole">Role</label><select id="pRole">${Object.entries(ROLES).map(([v,l])=>`<option value="${v}"${(m.role||'member')===v?' selected':''}>${l}</option>`).join('')}</select></div>
-  <div class="sp"><label class="f" for="pAppr">Approver</label><select id="pAppr"><option value="">Default (${esc(nameOf(P().defaultApprover)||'none set')})</option>${apprs.map(a=>`<option value="${esc(a.id)}"${m.approverId===a.id?' selected':''}>${esc(a.name)}</option>`).join('')}</select></div></div>
-  <p class="mut sm">Approver: sees everyone’s attendance and approves requests for the people assigned to them. HR / viewer: sees everything and exports, no approvals. Admin: everything.</p>
+  <div class="row"><div class="sp"><label class="f" for="pRole">Role</label><select id="pRole">${Object.entries(ROLES).map(([v,l])=>`<option value="${v}"${(m.role||'member')===v?' selected':''}>${l}</option>`).join('')}</select></div></div>
+  <p class="mut sm">Leave and other requests are approved only by Diya, Saiju and Swapna. Admin: everything else (no approvals). HR / viewer: sees everything and exports. Member: own records.</p>
   <div class="row"><div class="sp"><label class="f" for="pCL">CL a month</label><input type="number" id="pCL" min="0" step="0.5" value="${esc(m.monthlyCL??'')}" placeholder="${P().monthlyCL} (policy)"></div>
   <div class="sp"><label class="f" for="pStart">Leave starts from <small>(joining month)</small></label><input type="month" id="pStart" value="${esc(m.startYm||'')}"></div></div>
   <div class="row"><div class="sp"><label class="f" for="pAdjYm">Set the EL balance at the start of <small>(optional)</small></label><input type="month" id="pAdjYm" value="${esc(m.adjYm||'')}"></div>
@@ -777,7 +830,7 @@ function personForm(uid){if(!isAdmin()){if(uid){S.mySel=null;openOv(calendarFor(
 function vPolicy(){const p=P();return `<div class="card" style="max-width:760px">
   <div class="row"><div class="sp"><label class="f" for="poCL">CL a month (default)</label><input type="number" id="poCL" min="0" step="0.5" value="${p.monthlyCL}"></div><div class="sp"><label class="f" for="poCap">Most EL that can carry forward</label><input type="number" id="poCap" min="0" value="${p.elCap}"></div></div>
   <div class="row"><div class="sp"><label class="f" for="poRH">Restricted holidays a person can take a year</label><input type="number" id="poRH" min="0" value="${p.rhAllowed}"></div><div class="sp"><label class="f" for="poPub">Public holidays a year (target)</label><input type="number" id="poPub" min="0" value="${p.publicTarget}"></div></div>
-  <div class="row"><div class="sp"><label class="f" for="poPerm">Longest permission (hours)</label><input type="number" id="poPerm" min="0.5" step="0.5" value="${p.permMaxHours}"></div><div class="sp"><label class="f" for="poAppr">Default approver</label><select id="poAppr"><option value="">None (admins only)</option>${S.team.filter(x=>['admin','approver'].includes(x.role)).map(a=>`<option value="${esc(a.id)}"${p.defaultApprover===a.id?' selected':''}>${esc(a.name)}</option>`).join('')}</select></div></div>
+  <div class="row"><div class="sp"><label class="f" for="poPerm">Longest permission (hours)</label><input type="number" id="poPerm" min="0.5" step="0.5" value="${p.permMaxHours}"></div></div>
   <label class="f">Off Saturdays</label>${[1,2,3,4,5].map(n=>`<label class="ck"><input type="checkbox" data-sat="${n}"${(p.offSaturdays||[]).includes(n)?' checked':''}> ${['','1st','2nd','3rd','4th','5th'][n]}</label>`).join('')}
   <label class="f" for="poCut">Old sheet used up to <small>(dates on or before this come from the imported sheet; after it, from check-ins)</small></label><input type="date" id="poCut" value="${p.cutoff}" style="max-width:220px">
   <p class="mut sm">The leave year starts in April: carried-forward EL resets on 31 March. Per-person exceptions (like 3 CL a month with no carry forward) are set on the person.</p>
@@ -833,6 +886,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   if(b.tagName==='A'&&D.a==='person')e.preventDefault();
   const B=S.B,uid=S.uid,k=todayKey();
   if(a==='close')return closeOv();
+  if(a==='exitView')return exitView();
   if(a==='checkin'){const ag=($('#agenda')?.value||'').trim();if(!ag)return toast('Add today’s agenda first.',true);b.disabled=true;
     return run(()=>B.set(`days/${uid}_${k}`,{uid,date:k,ymd:ymdOf(k),dept:S.me.dept||'',name:S.me.name||'',inAt:TS,i1:TS,n:1,agenda:ag}),'Checked in. Have a good day!').finally(()=>b.disabled=false)}
   if(a==='checkin2'){const d=S.days[uid+'_'+k];const n=(d?.n||1)+1;if(n>MAXS)return;b.disabled=true;return run(()=>B.update(`days/${uid}_${k}`,{['i'+n]:TS,n}),'Welcome back! Checked in again.').finally(()=>b.disabled=false)}
@@ -849,10 +903,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   if(a==='decide'){const note=($('#dn_'+D.id)?.value||'').trim();if(D.v==='rejected'&&!note)return toast('Add a note saying why it was rejected.',true);b.disabled=true;
     return run(()=>B.update('requests/'+D.id,{status:D.v,decidedBy:uid,decidedAt:TS,decisionNote:note}),D.v==='approved'?'Approved.':'Rejected.').finally(()=>b.disabled=false)}
   if(a==='revoke'){if(!confirmInline(b,'Cancel approval?'))return;return run(()=>B.update('requests/'+D.id,{status:'cancelled',decidedBy:uid,decidedAt:TS,decisionNote:'Approval cancelled by admin'}),'Approval cancelled.')}
+  if(a==='reopen'){if(!confirmInline(b,'Move back?'))return;return run(()=>B.update('requests/'+D.id,{status:'pending',decidedBy:'',decidedAt:null,decisionNote:''}),'Moved back to waiting.')}
   if(a==='apprTab'){S.apprTab=D.v;return render()}
   if(a==='myYm'){S.myYm=D.v;S.mySel=null;return render()}
   if(a==='pickDay'){S.mySel=S.mySel===D.k?null:D.k;return render()}
   if(a==='teamMode'){S.teamMode=D.v;return render()}
+  if(a==='sort'){const o=S.sort[D.t];if(o.k===D.k)o.d=-o.d;else{o.k=D.k;o.d=['hours','present','leave','lop','reports','reqs','bal','usedM','usedY'].includes(D.k)?-1:1}return render()}
+  if(a==='teamClear'){S.teamF='';S.teamQ='';S.teamRep='';S.teamDept='';return render()}
+  if(a==='memMode'){S.memMode=D.v;return render()}
   if(a==='teamF'){S.teamF=S.teamF===D.v?'':D.v;return render()}
   if(a==='showDay')return showDay(D.u,D.k);
   if(a==='regYm'){S.regYm=D.v;return render()}
@@ -878,18 +936,18 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
   if(a==='personSave'){const v=id=>$('#'+id).value.trim();const id=(S.ovCtx.uid||v('pEmail')).toLowerCase();
     if(!/^[^@\s]+@edubrisk\.com$/.test(id)){$('#pErr').textContent='Enter an @edubrisk.com email.';return}if(!v('pName')){$('#pErr').textContent='Enter the name.';return}
     if(!S.ovCtx.uid&&S.tById[id]){$('#pErr').textContent='This person is already on the list.';return}
-    const cl=v('pCL');const doc={name:v('pName'),dept:v('pDept'),role:v('pRole'),approverId:v('pAppr'),monthlyCL:cl===''?null:Number(cl),carryForward:$('#pCF').checked,startYm:v('pStart'),adjYm:v('pAdjYm'),adjN:v('pAdjN')===''?null:Number(v('pAdjN')),adjCO:v('pAdjCO')===''?null:Number(v('pAdjCO')),weeklyOff:v('pWO'),sheetNames:v('pSheet').split(',').map(x=>x.trim()).filter(Boolean),active:$('#pAct').checked,email:id};
+    const cl=v('pCL');const doc={name:v('pName'),dept:v('pDept'),role:v('pRole'),monthlyCL:cl===''?null:Number(cl),carryForward:$('#pCF').checked,startYm:v('pStart'),adjYm:v('pAdjYm'),adjN:v('pAdjN')===''?null:Number(v('pAdjN')),adjCO:v('pAdjCO')===''?null:Number(v('pAdjCO')),weeklyOff:v('pWO'),sheetNames:v('pSheet').split(',').map(x=>x.trim()).filter(Boolean),active:$('#pAct').checked,email:id};
     if(id===uid&&doc.role!=='admin'){$('#pErr').textContent='You can’t remove your own admin role.';return}
     await run(()=>B.set('team/'+id,doc,true),'Saved.');return closeOv()}
   if(a==='peopleCsv'){const t=S.team.filter(m=>m.active!==false).map(m=>[m.name,m.id,m.dept].join('\t')).join('\n');try{await navigator.clipboard.writeText(t);toast('Copied '+S.team.filter(m=>m.active!==false).length+' people (name, email, department).')}catch(err){openOv(`<h2>People currently working</h2><textarea style="min-height:300px">${esc(t)}</textarea><div class="ft"><button data-a="close">Close</button></div>`)}return}
   if(a==='setupTab'){S.setupTab=D.v;return render()}
-  if(a==='policySave'){const n=(id,d)=>num($('#'+id).value,d);const p={monthlyCL:n('poCL',1),elCap:n('poCap',5),rhAllowed:n('poRH',5),publicTarget:n('poPub',10),permMaxHours:n('poPerm',2),defaultApprover:$('#poAppr').value,
+  if(a==='policySave'){const n=(id,d)=>num($('#'+id).value,d);const p={monthlyCL:n('poCL',1),elCap:n('poCap',5),rhAllowed:n('poRH',5),publicTarget:n('poPub',10),permMaxHours:n('poPerm',2),
       offSaturdays:$$('[data-sat]').filter(x=>x.checked).map(x=>Number(x.dataset.sat)),cutoff:$('#poCut').value||POLICY_DEF.cutoff,fyStartMonth:4};
     return run(()=>B.set('settings/policy',p,true),'Policy saved.')}
   if(a==='holEdit')return holForm(D.k);
   if(a==='holSave'){const d=S.ovCtx.k||$('#hDate').value,name=$('#hName').value.trim();if(!d||!name)return toast('Enter the date and name.',true);
     await run(()=>B.set('holidays/'+d,{date:d,name,kind:$('#hKind').value}),'Holiday saved.');return closeOv()}
-  if(a==='holSeed')return run(()=>S.B.batchSet(SEED_HOLIDAYS.filter(([d])=>!S.hol[d]).map(([d,name,kind])=>['holidays/'+d,{date:d,name,kind,source:'sheet'}])),'Holidays added.');
+  if(a==='holSeed')return run(()=>S.B.batchSet(SEED_HOLIDAYS.filter(([d,n])=>!S.hol[d]||S.hol[d].name!==n).map(([d,name,kind])=>['holidays/'+d,{date:d,name,kind,source:'official-2026'}])),'Holidays updated to the official 2026 list.');
   if(a==='holDel'){await run(()=>B.del('holidays/'+S.ovCtx.k),'Holiday deleted.');return closeOv()}
   if(a==='impGo'){const I=S.imp;const msg=$('#impMsg');b.disabled=true;const writes=[];
     for(const r of I.rows){const u=I.map[r.name];if(!u)continue;writes.push(['legacy/'+u+'_'+r.ym,{uid:u,ym:r.ym,codes:r.codes,cf:r.cf,sheetName:r.name,dept:r.dept,importedAt:TS,importedBy:uid}])}
@@ -909,14 +967,18 @@ document.addEventListener('change',async e=>{const t=e.target;const a=t.dataset.
   if(t.dataset.imap!=null){S.imp.map[t.dataset.imap]=t.value;const btn=$('[data-a="impGo"]');if(btn)btn.textContent=`Import ${Object.values(S.imp.map).filter(Boolean).length} matched names`;return}
   if(t.id==='impFile'&&t.files[0]){try{const XLSX=await loadXLSX();const wb=XLSX.read(await t.files[0].arrayBuffer(),{type:'array'});const res=parseWorkbook(XLSX,wb,P().cutoff);if(!res.rows.length)throw new Error('No month tabs were found in that file.');S.imp=prepImport(res);render()}catch(err){toast(errMsg(err),true)}return}
   if(!a)return;
+  if(a==='viewAs'){return t.value?enterView(t.value):exitView()}
   if(a==='teamDay'){S.teamDay=t.value||null;return render()}
   if(a==='teamDept'){S.teamDept=t.value;return render()}
   if(a==='regYm'){if(t.value)S.regYm=t.value;return render()}
   if(a==='regDept'){S.regDept=t.value;return render()}
+  if(a==='regSort'){S.regSort=t.value;return render()}
   if(a==='holYear'){S.holYear=t.value;return render()}
   if(a==='memDept'){S.memDept=t.value;return render()}
+  if(a==='teamRep'){S.teamRep=t.value;return render()}
+  if(a==='memSt'){S.memSt=t.value;return render()}
   if(a==='memAll'){S.memAll=t.checked;return render()}});
-document.addEventListener('input',e=>{if(e.target.dataset.a2==='regQ'){S.regQ=e.target.value;render()}if(e.target.dataset.a2==='memQ'){S.memQ=e.target.value;render()}});
+document.addEventListener('input',e=>{if(e.target.dataset.a2==='regQ'){S.regQ=e.target.value;render()}if(e.target.dataset.a2==='memQ'){S.memQ=e.target.value;render()}if(e.target.dataset.a2==='teamQ'){S.teamQ=e.target.value;render()}});
 
 /* ================= theme ================= */
 let ebTheme=null;try{ebTheme=localStorage.getItem('ebTheme')}catch(e){}
@@ -948,15 +1010,15 @@ const fail=e=>{console.error(e);S.err=e?.code==='permission-denied'?'You don’t
 loginScreen('busy','Loading EduBrisk Attendance…');
 setTimeout(()=>{if(!S.B){$('#lcard').innerHTML=`${LOGO()}<h1>Can’t reach the sign-in service</h1><p class="lead">Check your internet connection, then reload.</p><button class="gbtn" onclick="location.reload()">Reload</button>`}},12000);
 window.ebStart=B=>{S.B=B;
-  B.onAuth(async u=>{stopAll();Object.assign(S,{user:u,uid:u?u.email:null,me:null,team:[],tById:{},days:{},req:[],ri:{},ovr:{},legacy:{},hol:{},loaded:{},err:''});
+  B.onAuth(async u=>{stopAll();if(S.viewUnsub)try{S.viewUnsub()}catch(e){};if(S.Breal)S.B=S.Breal;Object.assign(S,{viewAs:null,viewUnsub:null,apprTab:'pending',user:u,uid:u?u.email:null,me:null,team:[],tById:{},days:{},req:[],ri:{},ovr:{},legacy:{},hol:{},loaded:{},err:''});
     if(!u)return loginScreen('in');
     if(!/@edubrisk\.com$/i.test(u.email)){await B.signOut();return loginScreen('in','Please sign in with your @edubrisk.com account.')}
     loginScreen('busy');let me=null;try{me=await B.get('team/'+u.email)}catch(e){}
     if(!me||!me.exists||me.data.active===false){if(BOOTSTRAPS.includes(u.email)){let empty=true;try{empty=await B.isEmpty('team')}catch(e){}if(empty)return loginScreen('seed')}return loginScreen('denied',u.email)}
-    S.me={id:u.email,...me.data};startApp()})};
+    S.me={id:u.email,...me.data};S.realUid=u.email;S.realMe=S.me;S.viewAs=null;startApp()})};
 function startApp(){const B=S.B,uid=S.uid;document.body.classList.remove('out');const h=location.hash.slice(1);if(h)S.route=h;
   const set=(k,fn)=>docs=>{fn(docs);S.loaded[k]=true;render()};
-  unsubs.push(B.listen({col:'team'},set('team',docs=>{S.team=docs.map(d=>({...d,id:d.id})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));S.tById=Object.fromEntries(S.team.map(m=>[m.id,m]));if(S.tById[uid])S.me=S.tById[uid]}),fail));
+  unsubs.push(B.listen({col:'team'},set('team',docs=>{S.team=docs.map(d=>({...d,id:d.id})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));S.tById=Object.fromEntries(S.team.map(m=>[m.id,m]));if(S.tById[S.realUid])S.realMe=S.tById[S.realUid];S.me=S.viewAs&&S.tById[S.viewAs]?S.tById[S.viewAs]:(S.realMe||S.me)}),fail));
   unsubs.push(B.listen('settings/policy',d=>{S.policy={...POLICY_DEF,...(d&&d.exists?d.data:{})};render()},()=>{}));
   unsubs.push(B.listen({col:'holidays'},docs=>{S.hol=Object.fromEntries(docs.map(d=>[d.id,d]));render()},()=>{}));
   const own=k=>({col:k,where:[['uid','==',uid]]});
