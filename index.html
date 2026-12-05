@@ -394,9 +394,11 @@ const S={B:null,user:null,uid:null,me:null,team:[],tById:{},policy:{...POLICY_DE
   route:'today',loaded:{},regYm:null,regDept:'',regQ:'',regMode:'grid',teamDay:null,teamDept:'',teamF:'',myYm:null,mySel:null,setupTab:'people',holYear:null,imp:null,reqDraft:null,apprTab:'pending',memo:new Map(),hlog:{}};
 const P=()=>S.policy;
 const role=()=>S.me?.role||'member';
-const isLead=m=>(m||{}).role==='leadership';
-const isAdmin=()=>['admin','leadership'].includes(role());
-const seesAll=()=>['admin','leadership','hr','approver'].includes(role());
+// Leadership team (Saiju sir, Swapna, Vachas, Krishnadas): full access, never mark attendance, never listed in attendance.
+const LEAD_IDS=['swapna.c@edubrisk.com','krishnadas@edubrisk.com','vachasamrita@edubrisk.com'];
+const isLead=m=>!!m&&(m.role==='leadership'||LEAD_IDS.includes(m.id||m.email)||/saiju\s*aravind|vachas/i.test(m.name||''));
+const isAdmin=()=>['admin','leadership'].includes(role())||isLead(S.me);
+const seesAll=()=>['admin','leadership','hr','approver'].includes(role())||isLead(S.me);
 // Leave approvers: only Diya, Saiju sir and Swapna (Diya and Swapna fixed; anyone else needs "Can approve leave" ticked in Setup → People).
 // A person with "onlyApprover" set (Diya → Saiju sir) can be approved only by that person. Nobody approves their own request.
 const FIXED_APPROVERS=['finance@edubrisk.com','swapna.c@edubrisk.com'];
@@ -493,7 +495,7 @@ const statusPill=s=>`<span class="pill ${({pending:'s-pend',approved:'s-ok',reje
 
 /* ================= View as (admins) ================= */
 // An admin sees the app exactly as another person does. Nothing can be saved while viewing.
-const realAdmin=()=>['admin','leadership'].includes(S.realMe?.role);
+const realAdmin=()=>['admin','leadership'].includes(S.realMe?.role)||isLead(S.realMe);
 function enterView(uid){if(!realAdmin()||!S.tById[uid])return;if(uid===S.realUid)return exitView();
   if(!S.viewAs)S.Breal=S.B;
   const block=()=>Promise.reject(new Error('You’re viewing as '+nameOf(uid)+'. Nothing can be saved while you’re viewing. Click “Back to my view”.'));
@@ -1148,11 +1150,11 @@ window.ebStart=B=>{S.B=B;
     if(!me||!me.exists||me.data.active===false){if(BOOTSTRAPS.includes(u.email)){let empty=true;try{empty=await B.isEmpty('team')}catch(e){}if(empty)return loginScreen('seed')}return loginScreen('denied',u.email)}
     S.me={id:u.email,...me.data};S.realUid=u.email;S.realMe=S.me;S.viewAs=null;startApp()})};
 // Runs in an admin's session: brings roles up to date and moves decisions made by people who can't approve back to waiting.
-let fixing=false;async function fixUp(){if(fixing||S.viewAs||!S.loaded.team||!S.req||!['admin','leadership'].includes(S.realMe?.role))return;const B=S.B;const ops=[];
+let fixing=false,fixAgain=false;const fixTried=new Set();async function fixUp(){if(fixing){fixAgain=true;return}if(S.viewAs||!S.loaded.team||!S.loaded.own||!realAdmin())return;const B=S.B;const ops=[];
   const T=S.tById,want=(id,d)=>{const m=T[id];if(m&&Object.entries(d).some(([k,v])=>(m[k]??'')!==v))ops.push(['team/'+id,d])};
-  want('swapna.c@edubrisk.com',{role:'leadership',canApprove:true});want('krishnadas@edubrisk.com',{role:'leadership',canApprove:false});want('finance@edubrisk.com',{canApprove:true});
-  const saiju=S.team.find(m=>/saiju\s*aravind/i.test(m.name||''));if(saiju){want(saiju.id,{role:'leadership',canApprove:true});if(!T['finance@edubrisk.com']?.onlyApprover)want('finance@edubrisk.com',{onlyApprover:saiju.id})}
-  for(const m of S.team)if(/vachas/i.test(m.name||''))want(m.id,{role:'leadership'});
+  want('swapna.c@edubrisk.com',{role:'leadership'});want('krishnadas@edubrisk.com',{role:'leadership'});if(T['krishnadas@edubrisk.com']?.canApprove===true)want('krishnadas@edubrisk.com',{canApprove:false});
+  const saiju=S.team.find(m=>/saiju\s*aravind/i.test(m.name||''));if(saiju){want(saiju.id,{role:'leadership'});const canSet=S.realMe?.role==='leadership'||isLead(S.realMe);if(canSet){want(saiju.id,{canApprove:true});if(!T['finance@edubrisk.com']?.onlyApprover)want('finance@edubrisk.com',{onlyApprover:saiju.id})}}
+  for(const m of S.team)if(/vachas/i.test(m.name||'')||m.id==='vachasamrita@edubrisk.com')want(m.id,{role:'leadership'});
   // official 2026 holidays (5 Dec): add missing days and correct names
   const holFix=SEED_HOLIDAYS.filter(([d,nm])=>!S.hol[d]||S.hol[d].name!==nm);if(holFix.length&&Object.keys(S.hol).length&&!S._holTried){S._holTried=true;try{await B.batchSet(holFix.map(([d,name,kind])=>['holidays/'+d,{date:d,name,kind,source:'official-2026'}]));toast('Holidays updated to the official 2026 list.')}catch(e){console.warn('holidays',e)}}
   // the hourly team (5 Dec): Johncy from Nov 2026, Meezon and Resmi throughout
@@ -1160,12 +1162,14 @@ let fixing=false;async function fixUp(){if(fixing||S.viewAs||!S.loaded.team||!S.
   if(!T['resmi.sanju@gmail.com']&&!S._resmiTried){S._resmiTried=true;ops.push(['team/resmi.sanju@gmail.com',{email:'resmi.sanju@gmail.com',name:'Resmi',dept:'',role:'member',kind:'hourly',hourlyFrom:'2026-04',hourlySet:true,active:true,sheetNames:[]}])}
   // people who have left (told on 5 Dec) – once only, so they can be re-ticked later if needed
   for(const id of ['ashly.s@edubrisk.com','fousia.s@edubrisk.com','sameer.m@edubrisk.com'])if(T[id]&&!T[id].leftSet)want(id,{active:false,leftSet:true});
-  const reopen=S.req.filter(r=>r.status!=='pending'&&r.decidedBy&&r.decidedBy!==r.uid&&!mayDecideFor(r.decidedBy,r.uid));
-  if(!ops.length&&!reopen.length)return;fixing=true;
+  const reopen=S.req.filter(r=>r.status!=='pending'&&r.decidedBy&&r.decidedBy!==r.uid&&!mayDecideFor(r.decidedBy,r.uid)&&!fixTried.has('r:'+r.id));
+  // each change is tried once per session, so a refused change isn't retried in a loop
+  const todo=ops.filter(([p,d])=>!fixTried.has(p+JSON.stringify(d)));
+  if(!todo.length&&!reopen.length)return;fixing=true;fixAgain=false;reopen.forEach(r=>fixTried.add('r:'+r.id));todo.forEach(([p,d])=>fixTried.add(p+JSON.stringify(d)));
   let n=0,fail=null;for(const r of reopen){try{await B.update('requests/'+r.id,{status:'pending',decidedBy:'',decidedAt:null,decisionNote:''});n++}catch(e){fail=e;console.warn('reopen',r.id,e)}}
   if(fail&&!S._reopenWarned){S._reopenWarned=true;S.reopenErr=(fail.code||'')+' '+(fail.message||String(fail));render()}
-  for(const [p,d] of ops){try{await B.set(p,d,true)}catch(e){console.warn('fixUp',p,e)}}
-  if(n)toast(n+' request'+(n>1?'s':'')+' decided by someone who can’t approve moved back to waiting.');setTimeout(()=>fixing=false,5000)}
+  for(const [p,d] of todo){try{await B.set(p,d,true)}catch(e){console.warn('fixUp',p,e)}}
+  if(n)toast(n+' request'+(n>1?'s':'')+' decided by someone who can’t approve moved back to waiting.');fixing=false;if(fixAgain)setTimeout(fixUp,500)}
 function startApp(){const B=S.B,uid=S.uid;document.body.classList.remove('out');const h=location.hash.slice(1);if(h)S.route=h;
   const set=(k,fn)=>docs=>{fn(docs);S.loaded[k]=true;render()};
   unsubs.push(B.listen({col:'team'},set('team',docs=>{setTimeout(fixUp,0);S.team=docs.map(d=>({...d,id:d.id})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));S.tById=Object.fromEntries(S.team.map(m=>[m.id,m]));if(S.tById[S.realUid])S.realMe=S.tById[S.realUid];S.me=S.viewAs&&S.tById[S.viewAs]?S.tById[S.viewAs]:(S.realMe||S.me)}),fail));
