@@ -261,6 +261,10 @@ button.lnk{background:none;border:none;box-shadow:none;color:var(--red);padding:
 /* never hide menu items: wrap instead of scrolling, at any width or browser zoom */
 @media(min-width:901px){.appn{display:none}nav{flex-wrap:wrap;overflow:visible;min-width:0;row-gap:4px}}
 @media(min-width:1451px){.tb{max-width:1720px}nav{flex:1 1 0}}
+/* 2027 leave validity ("use by") */
+.validity{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.validity li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--soft,rgba(0,0,0,.04));padding:7px 12px;border-radius:10px;font-size:14px}
+.validity .vb{font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;color:#fff;letter-spacing:.3px}.vb.cl{background:var(--green)}.vb.co{background:#F7904B}
 
 </style>
 </head>
@@ -336,9 +340,9 @@ const TS='__SERVER_TIME__'; // replaced by Firestore serverTimestamp() in the ad
 const BOOTSTRAPS=['alvin.j@edubrisk.com','arwa.f@edubrisk.com','finance@edubrisk.com'];
 const ROLES={leadership:'Leadership team (no attendance)',admin:'Admin',hr:'HR / viewer',member:'Member'};
 const POLICY_DEF={monthlyCL:1,elCap:5,fyStartMonth:4,offSaturdays:[2,4],rhAllowed:5,publicTarget:10,permMaxHours:2,defaultApprover:'swapna.c@edubrisk.com',cutoff:'2026-12-04',balanceStart:'2026-01',resetFrom:'2027-04',coCarry:true,dayHours:8};
-const LEAVE_TYPES={CL:'Casual leave (CL)',EL:'Eligible leave, carried forward (EL)',CO:'Compensatory off (CO)',LOP:'Loss of pay (LOP)'};
+const LEAVE_TYPES={CL:'Casual day off (CL)',EL:'Eligible leave, carried forward (EL)',CO:'Compensatory off (CO)',LOP:'Loss of pay (LOP)'};
 const HALF_CODE={CL:'CHDL',EL:'EHDL',LOP:'HDL'};
-const REQ_TYPES={weekoff:'Weekly off',leave:'Full-day leave',half:'Half-day leave',permission:'Permission (1–2 hours)',rh:'Restricted holiday',missed:'Missed check-in / check-out'};
+const REQ_TYPES={co:'Comp off for holiday work',weekoff:'Weekly off',leave:'Full-day leave',half:'Half-day leave',permission:'Permission (1–2 hours)',rh:'Restricted holiday',missed:'Missed check-in / check-out'};
 const HOL_KINDS={national:'National holiday (NH)',festival:'Festival holiday (FH)',restricted:'Restricted holiday (RH, optional)'};
 const CODES={P:'Present',CL:'Casual leave',EL:'Eligible leave (carried forward)',CO:'Compensatory off',CHDL:'Half day, from CL',EHDL:'Half day, from EL',HDL:'Half day, unpaid',L:'Leave without pay',A:'Absent (no check-in, no leave)',HO:'Weekly off',NH:'National holiday',FH:'Festival holiday',RH:'Restricted holiday',W:'Worked on an off day',IN:'Checked in (today)','P?':'Present, check-out missing','W?':'Off-day work, check-out missing'};
 const OVERRIDE_CODES=['P','CL','EL','CO','CHDL','EHDL','HDL','L','A','HO','NH','FH','RH','W'];
@@ -386,6 +390,8 @@ const SEED_TEAM=[
  ["media@edubrisk.com","Rini Thomas","Media","member",["Rini Thomas","Rini"]]];
 
 // Official 2026 holiday list (14 days).
+// 2027 holiday calendar: 5 fixed + 25 restricted to choose 7 from (* = lunar date, subject to moon sighting)
+const SEED_HOLIDAYS_2027=[["2027-01-01", "New Year’s Day", "national"], ["2027-01-26", "Republic Day", "national"], ["2027-05-01", "May Day", "national"], ["2027-10-02", "Gandhi Jayanti", "national"], ["2027-11-26", "Constitution Day (Samvidhan Diwas)", "national"], ["2027-01-15", "Pongal / Guru Gobind Singh Jayanti", "restricted"], ["2027-02-11", "Vasant Panchami", "restricted"], ["2027-03-06", "Maha Shivaratri", "restricted"], ["2027-03-10", "Id-ul-Fitr (Ramzan)*", "restricted"], ["2027-03-23", "Holi", "restricted"], ["2027-03-26", "Good Friday", "restricted"], ["2027-04-07", "Ugadi / Gudi Padwa / Cheti Chand", "restricted"], ["2027-04-15", "Vishu / Ram Navami / Bohag Bihu", "restricted"], ["2027-04-19", "Mahavir Jayanti", "restricted"], ["2027-05-17", "Id-ul-Ad’ha (Bakrid)*", "restricted"], ["2027-05-20", "Buddha Purnima", "restricted"], ["2027-06-15", "Muharram*", "restricted"], ["2027-07-05", "Rath Yatra", "restricted"], ["2027-08-02", "Karkadaka Vavu", "restricted"], ["2027-08-17", "Raksha Bandhan / Avani Avittam", "restricted"], ["2027-08-24", "Sree Krishna Jayanti / Janmashtami", "restricted"], ["2027-09-04", "Ganesh Chaturthi", "restricted"], ["2027-09-13", "Third Onam (Avittam)", "restricted"], ["2027-09-15", "Sree Narayana Guru Jayanti", "restricted"], ["2027-09-21", "Sree Narayana Guru Samadhi", "restricted"], ["2027-10-08", "Maha Ashtami / Mahanavami", "restricted"], ["2027-11-04", "Chhath Puja", "restricted"], ["2027-11-15", "Guru Nanak Jayanti", "restricted"], ["2027-11-24", "Guru Tegh Bahadur Martyrdom Day", "restricted"], ["2027-12-24", "Christmas Eve", "restricted"]];
 const SEED_HOLIDAYS=[["2026-01-01","New Year’s Day","national"],["2026-01-26","Republic Day","national"],["2026-03-21","Id-ul-Fitr (Ramzan)","festival"],["2026-04-03","Good Friday","festival"],
  ["2026-04-15","Vishu","festival"],["2026-05-01","May Day","national"],["2026-08-15","Independence Day","national"],["2026-08-26","Thiruvonam","festival"],["2026-08-27","Third Onam","festival"],
  ["2026-09-04","Janmashtami","festival"],["2026-10-02","Gandhi Jayanthi","national"],["2026-10-20","Dussehra / Vijayadasami","festival"],["2026-11-08","Diwali","festival"],["2026-12-25","Christmas","festival"]];
@@ -453,8 +459,8 @@ function dayCode_(uid,k){const today=todayKey();
   if(off){if(inAt)return{...base,c:outAt?'W':(k===today?'IN':'W?'),extra:true};return{...base,c:off}}
   const full=rs.find(r=>r.type==='leave'),rh=rs.find(r=>r.type==='rh'),half=rs.find(r=>r.type==='half');
   if(rh)return{...base,c:'RH',req:rh};
-  if(full)return{...base,c:full.leaveType==='LOP'?'L':full.leaveType,req:full};
-  if(half)return{...base,c:HALF_CODE[half.leaveType]||'HDL',req:half,warn:!inAt&&k<today?'No check-in on a half day':''};
+  if(full){const t=full.alloc?.[k]||full.leaveType;return{...base,c:t==='LOP'?'L':t,req:full}}
+  if(half)return{...base,c:HALF_CODE[half.alloc?.[k]||half.leaveType]||'HDL',req:half,warn:!inAt&&k<today?'No check-in on a half day':''};
   if(inAt){if(outAt)return{...base,c:'P'};if(k===today)return{...base,c:'IN'};return{...base,c:'P?'}}
   if(k>today)return{...base,c:''};
   if(k===today)return{...base,c:'',pendingToday:true};
@@ -470,7 +476,8 @@ function firstSheetYm(uid){let f='';for(const k in S.legacy)if(k.startsWith(uid+
 // Leave balance month by month. Opening figures follow HR's own "CF to <month>" numbers from the sheet wherever they exist
 // (e.g. "5+3" = 5 EL + 3 comp off); otherwise: unused CL + EL carries forward as EL (up to the cap), comp off carries too.
 // Carried leave resets at the start of the leave year (April), from April 2027.
-function balances(uid,ym){const p=S.tById[uid]||{};const cfOn=p.carryForward!==false;const cap=num(P().elCap,5);const fy=pad(P().fyStartMonth||4);
+function balances(uid,ym){return ym>=NEW_FROM?newBalances(uid,ym):balancesOld(uid,ym)}
+function balancesOld(uid,ym){const p=S.tById[uid]||{};const cfOn=p.carryForward!==false;const cap=num(P().elCap,5);const fy=pad(P().fyStartMonth||4);
   let start=p.startYm||firstSheetYm(uid)||P().cutoff.slice(0,7);if(start>ym)start=ym;
   let open=0,co=0;const rows=[];
   for(let cur=start;cur<=ym;cur=nextYm(cur)){
@@ -478,15 +485,62 @@ function balances(uid,ym){const p=S.tById[uid]||{};const cfOn=p.carryForward!==f
     const L=S.legacy[uid+'_'+prevYm(cur)];let src='';if(L&&L.cf){if(L.cf.el!=null)open=L.cf.el;if(L.cf.co!=null)co=L.cf.co;src='sheet'}
     if(p.adjYm===cur){if(p.adjN!=null&&p.adjN!=='')open=Number(p.adjN);if(p.adjCO!=null&&p.adjCO!=='')co=Number(p.adjCO);src='set'}
     const A=num(p.monthlyCL,num(P().monthlyCL,1));const s=monthSum(uid,cur);const used=s.CL+s.EL;const left=A+open-used;const carry=cfOn?Math.min(cap,Math.max(0,left)):0;
-    const coLeft=co+s.W-s.CO;
-    rows.push({ym:cur,A,open,usedCL:s.CL,usedEL:s.EL,left,carry,coOpen:co,coEarned:s.W,coUsed:s.CO,coLeft,total:left+coLeft,lop:s.LOP,perm:s.perm,src});
+    const coRaw=co+s.W-s.CO;
+    // leave taken beyond the balance counts as loss of pay, not as a minus balance
+    const over=Math.max(0,-left)+Math.max(0,-coRaw);const leftP=Math.max(0,left),coLeft=Math.max(0,coRaw);
+    rows.push({ym:cur,A,open,usedCL:s.CL,usedEL:s.EL,left:leftP,carry,coOpen:co,coEarned:s.W,coUsed:s.CO,coLeft,total:leftP+coLeft,lop:s.LOP+over,over,perm:s.perm,src});
     open=carry;co=(P().coCarry!==false&&cfOn)?Math.max(0,coLeft):0}
   if(!rows.length)rows.push({ym,A:0,open:0,usedCL:0,usedEL:0,left:0,carry:0,coOpen:0,coEarned:0,coUsed:0,coLeft:0,total:0,lop:0,perm:0,src:''});
   return rows}
+// ===== Leave policy from 1 January 2027 (WFH Guidelines v8.0) =====
+// • 1 CL a month; each month's CL can be used in that month or the next two, then it lapses (Jan CL → use by 31 Mar).
+// • Everything left from 2026 lapses: on 1 Jan 2027 everyone starts with January's 1 CL.
+// • Comp off only when the lead asked you to work on a holiday (an approved "Comp off" request); use it within 30 days.
+// • No EL from 2027. 5 fixed + 7 restricted holidays; a restricted holiday is requested at least 7 days before.
+const NEW_FROM='2027-01';
+const ymAdd=(ym,n)=>{let[y,m]=ym.split('-').map(Number);m+=n;while(m>12){m-=12;y++}while(m<1){m+=12;y--}return `${y}-${pad(m)}`};
+const ymEnd=ym=>monthDays(ym).slice(-1)[0];
+const isNewPolicy=k=>String(k||todayKey()).slice(0,7)>=NEW_FROM;
+const clValidMonths=uid=>(S.tById[uid]||{}).carryForward===false?1:3;
+function coEarnings(uid){return S.req.filter(r=>r.uid===uid&&r.type==='co'&&r.status==='approved'&&String(r.date)>=NEW_FROM+'-01').map(r=>({date:r.date,amt:1,useBy:addDays(r.date,30)})).sort((a,b)=>a.date<b.date?-1:1)}
+function newBalances(uid,ym){const mk='nb|'+uid+'|'+ym;if(S.memo.has(mk))return S.memo.get(mk);
+  const p=S.tById[uid]||{};const A=num(p.monthlyCL,num(P().monthlyCL,1));const V=clValidMonths(uid);const today=todayKey();
+  const cl=[];const co=coEarnings(uid).map(x=>({...x,left:x.amt}));let clOver=0,coOver=0;const rows=[];
+  for(let cur=NEW_FROM;cur<=ym;cur=nextYm(cur)){
+    cl.push({from:cur,amt:A,left:A,useBy:ymEnd(ymAdd(cur,V-1))});
+    let usedCL=0,usedCO=0,lop=0,perm=0,coEarned=co.filter(x=>x.date.startsWith(cur)).length;
+    for(const k of monthDays(cur)){const r=dayCode(uid,k);const w=WT[r.c]||{};perm+=r.perm||0;lop+=w.LOP||0;
+      let need=(w.CL||0)+(w.EL||0);usedCL+=need;
+      for(const b of cl){if(need<=0)break;if(b.left>0&&b.from<=cur&&k<=b.useBy){const t=Math.min(b.left,need);b.left-=t;need-=t}}usedCL-=need;lop+=need;
+      let nc=w.CO||0;usedCO+=nc;
+      for(const b of co){if(nc<=0)break;if(b.left>0&&b.date<=k&&k<=b.useBy){const t=Math.min(b.left,nc);b.left-=t;nc-=t}}usedCO-=nc;lop+=nc}
+    const asOf=cur===today.slice(0,7)?today:cur<today.slice(0,7)?ymEnd(cur):cur+'-01';
+    const clB=cl.filter(b=>b.left>0&&b.from<=asOf.slice(0,7)&&asOf<=b.useBy).map(b=>({...b}));
+    const coB=co.filter(b=>b.left>0&&b.date<=asOf&&asOf<=b.useBy).map(b=>({...b}));
+    const left=clB.reduce((t,b)=>t+b.left,0)-clOver,coLeft=coB.reduce((t,b)=>t+b.left,0)-coOver;
+    const expiring=clB.filter(b=>b.useBy===ymEnd(cur)).reduce((t,b)=>t+b.left,0);
+    rows.push({state:{cl,co},ym:cur,A,open:Math.max(0,left-A+usedCL),usedCL,usedEL:0,left,carry:Math.max(0,left-expiring),expiring,coOpen:0,coEarned,coUsed:usedCO,coLeft,total:left+coLeft,lop,perm,src:'2027',np:true,clB,coB})}
+  S.memo.set(mk,rows);return rows}
+// The system picks the leave for each day of a request: the leave that lapses soonest first (comp off or CL); none left → LOP.
+// Approved leave is already counted; waiting requests are counted too, so two requests can't use the same day off.
+function allocate(uid,dates,amt,skipId){if(!dates.length)return {};const last=dates[dates.length-1].slice(0,7);const today=todayKey();
+  const rows=newBalances(uid,last>today.slice(0,7)?last:today.slice(0,7));const st=rows[rows.length-1].state;
+  const cl=st.cl.map(b=>({...b,kind:'CL'})),co=st.co.map(b=>({...b,kind:'CO'}));const pool=[...cl,...co];
+  const take=(k,a)=>{const ok=pool.filter(b=>b.left>=a-1e-9&&(b.kind==='CL'?b.from<=k.slice(0,7)&&k<=b.useBy:b.date<=k&&k<=b.useBy)).sort((x,y)=>x.useBy<y.useBy?-1:x.useBy>y.useBy?1:0)[0];if(!ok)return 'LOP';ok.left-=a;return ok.kind};
+  for(const r of S.req)if(r.uid===uid&&r.status==='pending'&&r.id!==skipId&&r.alloc)for(const [k,t] of Object.entries(r.alloc).sort())if(t!=='LOP')take(k,r.type==='half'?.5:1);
+  const out={};for(const k of dates)out[k]=take(k,amt);return out}
+const leaveLabel=r=>r.alloc?allocText(r.alloc):(r.leaveType||'');
+function allocText(al){const c={};for(const t of Object.values(al||{}))c[t]=(c[t]||0)+1;return ['CL','CO','LOP'].filter(t=>c[t]).map(t=>`${c[t]} ${t==='CL'?'CL':t==='CO'?'comp off':'LOP'}`).join(' + ')}
+function lastOld(uid){const r=balancesOld(uid,'2026-12');return r[r.length-1]}
+const useByTxt=d=>fmtD(d,{day:'numeric',month:'short'});
+// The "use by" list members see under their leave
+function validityList(b){const L=[...(b.clB||[]).map(x=>`<li><span class="vb cl">CL</span><b>${fmtN(x.left)}</b> from ${MON[+x.from.slice(5)-1]} <span class="mut">· use by</span> <b>${useByTxt(x.useBy)}</b></li>`),
+   ...(b.coB||[]).map(x=>`<li><span class="vb co">CO</span><b>${fmtN(x.left)}</b> earned ${useByTxt(x.date)} <span class="mut">· use by</span> <b>${useByTxt(x.useBy)}</b></li>`)];
+  return L.length?`<ul class="validity">${L.join('')}</ul>`:'<p class="mut sm" style="margin-top:8px">No leave available right now.</p>'}
 const balNow=(uid,ym)=>{const b=balances(uid,ym);return b[b.length-1]};
 function rhUsed(uid,year){return S.req.filter(r=>r.uid===uid&&r.type==='rh'&&['approved','pending'].includes(r.status)&&String(r.date).startsWith(year)).length}
 function reqDays(r){if(r.type==='leave')return workingDaysBetween(r.from,r.to,r.uid);if(r.type==='half')return .5;return 0}
-function reqWhen(r){if(r.type==='leave')return r.from===r.to?fmtDw(r.from):fmtD(r.from,{day:'numeric',month:'short'})+' – '+fmtD(r.to);
+function reqWhen(r){if(r.type==='co')return fmtDw(r.date)+(r.status==='approved'?' · use by '+useByTxt(addDays(r.date,30)):'');if(r.type==='leave')return r.from===r.to?fmtDw(r.from):fmtD(r.from,{day:'numeric',month:'short'})+' – '+fmtD(r.to);
   if(r.type==='half')return fmtDw(r.date)+' · '+(r.half==='first'?'first half':'second half');
   if(r.type==='permission')return fmtDw(r.date)+' · '+r.fromTime+'–'+r.toTime;
   if(r.type==='missed')return fmtDw(r.date)+' · '+[r.inTime&&('in '+r.inTime),r.outTime&&('out '+r.outTime)].filter(Boolean).join(', ');
@@ -556,7 +610,12 @@ function sunArc(d,k){const now=Date.now();const H=num(P().dayHours,8);let f,labe
 function weekStrip(uid){const k=todayKey();const w=(dowOf(k)+6)%7;const mon=addDays(k,-w);
   return `<div class="week">${Array.from({length:7},(_,i)=>{const d=addDays(mon,i);const r=d<=k?dayCode(uid,d):{c:''};const off=offKind(d,uid);
     return `<div class="wd${d===k?' now':''}${off?' off':''}"><span>${DOW[dowOf(d)].slice(0,2)}</span><b>${kp(d).d}</b><i class="${cls(r.c)}">${esc(r.c||(d>k?'':'·'))}</i></div>`}).join('')}</div>`}
-function wallet(uid,ym){const b=balNow(uid,ym);const cl=Math.max(0,b.A-b.usedCL);const el=Math.max(0,b.left-cl);const co=Math.max(0,b.coLeft);const tot=b.total;const sum=cl+el+co||1;
+function wallet(uid,ym){if(ym>=NEW_FROM){const b=balNow(uid,ym);const cl=Math.max(0,b.left),co=Math.max(0,b.coLeft),tot=b.total;
+  return `<div class="wallet"><div class="wtop"><span>Leave available</span><b>${fmtN(tot)}<small> day${tot===1?'':'s'}</small></b></div>
+   <div class="wbar"><i style="flex:${cl};background:var(--green)"></i><i style="flex:${co};background:#F7904B"></i>${tot<=0?'<i style="flex:1;background:var(--rule)"></i>':''}</div>
+   <div class="wleg"><span><i style="background:var(--green)"></i>Casual days off (CL) <b>${fmtN(cl)}</b></span><span><i style="background:#F7904B"></i>Comp off <b>${fmtN(co)}</b></span></div>
+   ${validityList(b)}<p class="mut sm" style="margin-top:6px">You get 1 CL every month. Each month’s CL can be used that month or in the next two months. Comp off must be used within 30 days.</p></div>`}
+  const b=balNow(uid,ym);const cl=Math.max(0,b.A-b.usedCL);const el=Math.max(0,b.left-cl);const co=Math.max(0,b.coLeft);const tot=b.total;const sum=cl+el+co||1;
   return `<div class="wallet"><div class="wtop"><span>Leave available</span><b>${fmtN(tot)}<small> day${tot===1?'':'s'}</small></b></div>
    <div class="wbar"><i style="flex:${cl};background:var(--green)"></i><i style="flex:${el};background:var(--violet)"></i><i style="flex:${co};background:#F7904B"></i>${tot<=0?'<i style="flex:1;background:var(--rule)"></i>':''}</div>
    <div class="wleg"><span><i style="background:var(--green)"></i>CL this month <b>${fmtN(cl)}</b></span><span><i style="background:var(--violet)"></i>EL carried <b>${fmtN(el)}</b></span><span><i style="background:#F7904B"></i>Comp off <b>${fmtN(co)}</b></span></div></div>`}
@@ -707,10 +766,15 @@ function calendarFor(uid,ym,own,o={}){const NAV=o.nav||'myYm';const days=monthDa
   const navBtns=`<div class="row"><button class="sm" data-a="${NAV}" data-v="${prevYm(ym)}">‹ ${ymLabel(prevYm(ym)).split(' ')[0]}</button><button class="sm" data-a="${NAV}" data-v="${todayKey().slice(0,7)}">This month</button><button class="sm" data-a="${NAV}" data-v="${nextYm(ym)}">${ymLabel(nextYm(ym)).split(' ')[0]} ›</button></div>`;
   return (o.noHead?'':`<div class="head"><div><h1>${own?'My attendance':esc(nameOf(uid))}</h1><p class="mut">${ymLabel(ym)}</p></div>${navBtns}</div>`)+`
   ${o.noHead?`<div class="row" style="margin-bottom:4px"><h3>${ymLabel(ym)}</h3><span class="sp"></span>${navBtns}</div>`:''}
-  <div class="kpis">${[['Present',s.P],['Leave (CL + EL)',s.CL+s.EL],['Comp off taken',s.CO],['Loss of pay',s.LOP],['Worked on off days',s.W],['Missing check-outs',s.miss],['Permissions',s.perm],['Hours',s.hours]].map(([l,v])=>`<div class="kpi"><b>${fmtN(v)}</b><span>${l}</span></div>`).join('')}</div>
-  <div class="cal">${DOW.map(x=>`<div class="h">${x}</div>`).join('')}${cells}</div>${legend()}${det}`}
-function legend(){return `<div class="legend">${['P','CL','EL','CO','CHDL','L','A','HO','NH','RH','W','P?'].map(c=>`<span>${chip(c)} ${esc(CODES[c])}</span>`).join('')}</div>`}
-function balanceTable(uid,ym){const rows=balances(uid,ym);const p=S.tById[uid]||{};
+  <div class="kpis">${[['Present',s.P],[ym>=NEW_FROM?'Leave (CL)':'Leave (CL + EL)',s.CL+s.EL],['Comp off taken',s.CO],['Loss of pay',s.LOP],['Worked on off days',s.W],['Missing check-outs',s.miss],['Permissions',s.perm],['Hours',s.hours]].map(([l,v])=>`<div class="kpi"><b>${fmtN(v)}</b><span>${l}</span></div>`).join('')}</div>
+  <div class="cal">${DOW.map(x=>`<div class="h">${x}</div>`).join('')}${cells}</div>${legend(ym)}${det}`}
+function legend(ym){return `<div class="legend">${['P','CL','EL','CO','CHDL','L','A','HO','NH','RH','W','P?'].filter(c=>!(c==='EL'&&(ym||todayKey())>=NEW_FROM)).map(c=>`<span>${chip(c)} ${esc(CODES[c])}</span>`).join('')}</div>`}
+function balanceTable(uid,ym){if(ym>=NEW_FROM){const rows=balances(uid,ym);const b=rows[rows.length-1];
+  return `<div class="card" style="margin-top:16px"><h3>Leave, month by month</h3><p class="mut sm">1 CL each month, usable that month or the next two months. Comp off is given when your lead asks you to work on a holiday, and must be used within 30 days. Half days count as 0.5.</p>
+  ${validityList(b)}
+  <div class="tw" style="max-height:none;margin-top:10px"><table><thead><tr><th>Month</th><th class="n">CL given</th><th class="n">CL used</th><th class="n">CL available</th><th class="n">Lapsing at month end</th><th class="n">CO earned</th><th class="n">CO used</th><th class="n">CO available</th><th class="n">LOP</th></tr></thead>
+  <tbody>${rows.slice().reverse().map(r=>`<tr><td>${ymLabel(r.ym)}</td><td class="n">${fmtN(r.A)}</td><td class="n">${fmtN(r.usedCL)}</td><td class="n${r.left<0?' b" style="color:var(--red)':''}">${fmtN(r.left)}</td><td class="n">${r.expiring?fmtN(r.expiring):''}</td><td class="n">${fmtN(r.coEarned)}</td><td class="n">${fmtN(r.coUsed)}</td><td class="n">${fmtN(r.coLeft)}</td><td class="n">${fmtN(r.lop)}</td></tr>`).join('')}</tbody></table></div></div>`}
+  const rows=balances(uid,ym);const p=S.tById[uid]||{};
   return `<div class="card" style="margin-top:16px"><h3>Leave balance, month by month</h3>
   <p class="mut sm">${fmtN(num(p.monthlyCL,P().monthlyCL))} CL a month. ${p.carryForward===false?'Unused leave does not carry forward.':`Unused leave carries forward as EL (up to ${P().elCap}).`} Half days count as 0.5.</p>
   <div class="tw" style="max-height:none"><table><thead><tr><th>Month</th><th class="n">CL this month</th><th class="n">EL carried in</th><th class="n">CL used</th><th class="n">EL used</th><th class="n">Left</th><th class="n">Carried to next month</th><th class="n">CO earned</th><th class="n">CO used</th><th class="n">LOP</th></tr></thead>
@@ -719,38 +783,46 @@ function balanceTable(uid,ym){const rows=balances(uid,ym);const p=S.tById[uid]||
 /* ================= Requests ================= */
 function vRequests(){const mine=S.req.filter(r=>r.uid===S.uid).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   return `<div class="head"><div><h1>Requests</h1><p class="mut">Leave, half days, permissions, restricted holidays and missed entries.</p></div>
-  <div class="row">${Object.entries(REQ_TYPES).filter(([t])=>t!=='weekoff'||isFlex(S.uid)).map(([t,l])=>`<button class="${t==='leave'?'pri':''}" data-a="newReq" data-t="${t}">${esc(l.replace(' (1–2 hours)',''))}</button>`).join('')}</div></div>
-  <div class="note sm">Permissions of 1–2 hours don’t count as leave. An approved half day uses 0.5 of your leave.</div>
+  <div class="row">${Object.entries(REQ_TYPES).filter(([t])=>(t!=='weekoff'||isFlex(S.uid))&&(t!=='co'||isNewPolicy())).map(([t,l])=>`<button class="${t==='leave'?'pri':''}" data-a="newReq" data-t="${t}">${esc(l.replace(' (1–2 hours)',''))}</button>`).join('')}</div></div>
+  ${isNewPolicy()?'<div class="note sm">You get 1 casual day off (CL) a month; each month’s CL can be used that month or the next two. Comp off: only when your lead asks you to work on a holiday, used within 30 days. Restricted holidays: 7 a year, requested at least 7 days before. Missed check-in or check-out: report within 2 days. Permissions of 1–2 hours don’t count as leave; a half day uses 0.5.</div>':'<div class="note sm">Permissions of 1–2 hours don’t count as leave. An approved half day uses 0.5 of your leave.</div>'}
   ${mine.length?`<div class="tw"><table><thead><tr><th>Type</th><th>When</th><th>Leave</th><th class="n">Days</th><th>Reason</th><th>Status</th><th>Note</th><th></th></tr></thead><tbody>
-  ${mine.map(r=>`<tr><td>${esc(REQ_TYPES[r.type])}</td><td>${esc(reqWhen(r))}</td><td>${esc(r.leaveType||'')}</td><td class="n">${reqDays(r)?fmtN(reqDays(r)):''}</td><td class="clip" title="${esc(r.reason)}">${esc(r.reason)}</td><td>${statusPill(r.status)}${r.decidedBy&&seesAll()?`<div class="mut sm">${esc(nameOf(r.decidedBy))}</div>`:''}</td><td>${esc(r.decisionNote||'')}</td>
+  ${mine.map(r=>`<tr><td>${esc(REQ_TYPES[r.type])}</td><td>${esc(reqWhen(r))}</td><td>${esc(leaveLabel(r))}</td><td class="n">${reqDays(r)?fmtN(reqDays(r)):''}</td><td class="clip" title="${esc(r.reason)}">${esc(r.reason)}</td><td>${statusPill(r.status)}${r.decidedBy&&seesAll()?`<div class="mut sm">${esc(nameOf(r.decidedBy))}</div>`:''}</td><td>${esc(r.decisionNote||'')}</td>
    <td>${r.status==='pending'||(r.type==='weekoff'&&r.status==='approved'&&r.date>=todayKey())?`<button class="sm" data-a="cancelReq" data-id="${r.id}">Cancel</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">No requests yet.</p>'}`}
 function reqForm(t,k){const today=todayKey();const yr=today.slice(0,4);const b=balNow(S.uid,today.slice(0,7));
   const rhDates=Object.entries(S.hol).filter(([d,h])=>h.kind==='restricted'&&d>=today).sort();
-  const bal=`<div class="bal" style="margin:6px 0 4px"><div><b>${fmtN(b.left)}</b><span>CL + EL left this month</span></div><div><b>${fmtN(b.coLeft)}</b><span>Comp off available</span></div><div><b>${rhUsed(S.uid,yr)}/${P().rhAllowed}</b><span>Restricted holidays</span></div></div>`;
+  const np=isNewPolicy(today);const bal=np?`<div class="bal" style="margin:6px 0 4px"><div><b>${fmtN(b.left)}</b><span>Casual days off (CL)</span></div><div><b>${fmtN(b.coLeft)}</b><span>Comp off available</span></div><div><b>${rhUsed(S.uid,yr)}/${P().rhAllowed}</b><span>Restricted holidays</span></div></div>${validityList(b)}`:`<div class="bal" style="margin:6px 0 4px"><div><b>${fmtN(b.left)}</b><span>CL + EL left this month</span></div><div><b>${fmtN(b.coLeft)}</b><span>Comp off available</span></div><div><b>${rhUsed(S.uid,yr)}/${P().rhAllowed}</b><span>Restricted holidays</span></div></div>`;
   const lt=(id,list)=>`<label class="f" for="${id}">Leave type</label><select id="${id}">${list.map(x=>`<option value="${x}">${esc(LEAVE_TYPES[x])}</option>`).join('')}</select>`;
   let body='';
-  if(t==='leave')body=`${bal}<div class="row"><div class="sp"><label class="f" for="rqFrom">From</label><input type="date" id="rqFrom" value="${k||today}"></div><div class="sp"><label class="f" for="rqTo">To</label><input type="date" id="rqTo" value="${k||today}"></div></div>${lt('rqType',['CL','EL','CO','LOP'])}<p class="mut sm" id="rqCount"></p>`;
-  if(t==='half')body=`${bal}<label class="f" for="rqDate">Date</label><input type="date" id="rqDate" value="${k||today}"><label class="f" for="rqHalf">Which half</label><select id="rqHalf"><option value="first">First half (morning)</option><option value="second">Second half (afternoon)</option></select>${lt('rqType',['CL','EL','LOP'])}`;
+  if(t==='leave')body=`${bal}<div class="row"><div class="sp"><label class="f" for="rqFrom">From</label><input type="date" id="rqFrom" value="${k||today}"></div><div class="sp"><label class="f" for="rqTo">To</label><input type="date" id="rqTo" value="${k||today}"></div></div>${np?'':lt('rqType',['CL','EL','CO','LOP'])}<p class="mut sm" id="rqCount"></p><div id="rqAlloc"></div>${np?'<div class="note sm">Take consecutive days off only in an emergency, and tell your team as early as you can.</div>':''}`;
+  if(t==='half')body=`${bal}<label class="f" for="rqDate">Date</label><input type="date" id="rqDate" value="${k||today}"><label class="f" for="rqHalf">Which half</label><select id="rqHalf"><option value="first">First half (morning)</option><option value="second">Second half (afternoon)</option></select>${np?'<div id="rqAlloc"></div>':lt('rqType',['CL','EL','LOP'])}`;
   if(t==='permission')body=`<label class="f" for="rqDate">Date</label><input type="date" id="rqDate" value="${k||today}"><div class="row"><div class="sp"><label class="f" for="rqFt">From</label><input type="time" id="rqFt" value="16:00"></div><div class="sp"><label class="f" for="rqTt">To</label><input type="time" id="rqTt" value="17:00"></div></div><p class="mut sm">Up to ${P().permMaxHours} hours. Doesn’t count as leave.</p>`;
-  if(t==='rh')body=rhDates.length?`<label class="f" for="rqDate">Restricted holiday</label><select id="rqDate">${rhDates.map(([d,h])=>`<option value="${d}"${d===k?' selected':''}>${fmtDw(d)} – ${esc(h.name)}</option>`).join('')}</select><p class="mut sm">You can take ${P().rhAllowed} restricted holidays in a year; you have used or requested ${rhUsed(S.uid,yr)} in ${yr}.</p>`:`<div class="note warn">No restricted holidays are on the list yet. An admin adds them on the Holidays page.</div>`;
+  if(t==='rh')body=rhDates.length?`<label class="f" for="rqDate">Restricted holiday</label><select id="rqDate">${rhDates.map(([d,h])=>`<option value="${d}"${d===k?' selected':''}>${fmtDw(d)} – ${esc(h.name)}</option>`).join('')}</select><p class="mut sm">You can take ${P().rhAllowed} restricted holidays in a year; you have used or requested ${rhUsed(S.uid,yr)} in ${yr}.${np?' Ask your lead first and send the request at least 7 days before. Unused restricted holidays lapse at the end of the year.':''}</p>`:`<div class="note warn">No restricted holidays are on the list yet. An admin adds them on the Holidays page.</div>`;
+  if(t==='co')body=`<div class="note sm">Comp off is given only when your lead asked you to work on a holiday or weekly off. Working on a holiday on your own to make up for a day off doesn’t earn comp off. Once approved, use it within 30 days.</div>
+    <label class="f" for="rqDate">Holiday you worked</label><input type="date" id="rqDate" value="${k||today}" max="${today}"><label class="f" for="rqLead">Lead who asked you to work</label><input type="text" id="rqLead" placeholder="e.g. Swapna ma’am">`;
   if(t==='weekoff')body=`<label class="f" for="rqDate">Your weekly off</label><input type="date" id="rqDate" value="${k||today}"><p class="mut sm">One day a week (Monday to Sunday). It counts as your holiday that day, and working Saturdays and Sundays is normal for you, so they don’t earn comp off.</p>`;
   if(t==='missed')body=`<label class="f" for="rqDate">Date</label><input type="date" id="rqDate" value="${k||addDays(today,-1)}" max="${today}"><label class="f">What did you miss?</label>
     <div class="row"><div class="sp"><label class="f" for="rqIn">Actual check-in <small>(leave blank if recorded)</small></label><input type="time" id="rqIn"></div><div class="sp"><label class="f" for="rqOut">Actual check-out <small>(leave blank if recorded)</small></label><input type="time" id="rqOut"></div></div>`;
   return `<h2>${esc(REQ_TYPES[t])}</h2>${body}<label class="f" for="rqReason">Reason${t==='rh'?' <small>(optional)</small>':''}</label><textarea id="rqReason" style="min-height:70px"></textarea>
    ${t==='weekoff'?'':`<p class="mut sm">Your request will be sent for approval.</p>`}<div class="lerr" id="rqErr"></div>
    <div class="ft"><button data-a="close">Cancel</button>${t==='rh'&&!rhDates.length?'':`<button class="pri" data-a="submitReq" data-t="${t}">Send request</button>`}</div>`}
-function openReq(t,k){S.ovCtx={kind:'req',t};openOv(reqForm(t,k));updCount()}
-function updCount(){const f=$('#rqFrom'),t=$('#rqTo'),c=$('#rqCount');if(!f||!c)return;if(t.value<f.value)t.value=f.value;const n=workingDaysBetween(f.value,t.value,S.uid);c.textContent=`${n} working day${n===1?'':'s'} (Sundays, off Saturdays and holidays are not counted).`}
+function openReq(t,k){S.ovCtx={kind:'req',t};openOv(reqForm(t,k));updCount();showAlloc()}
+function updCount(){const f=$('#rqFrom'),t=$('#rqTo'),c=$('#rqCount');if(!f||!c)return;if(t.value<f.value)t.value=f.value;const n=workingDaysBetween(f.value,t.value,S.uid);c.textContent=`${n} working day${n===1?'':'s'} (Sundays, off Saturdays and holidays are not counted).`;showAlloc()}
+function reqDates(from,to,uid){const out=[];for(let k=from;k&&k<=to;k=addDays(k,1))if(!offKind(k,uid))out.push(k);return out}
+function showAlloc(){const box=$('#rqAlloc');if(!box)return;const half=!!$('#rqHalf');const ds=half?[$('#rqDate')?.value].filter(Boolean):reqDates($('#rqFrom')?.value,$('#rqTo')?.value,S.uid);if(!ds.length||!isNewPolicy(ds[0])){box.innerHTML='';return}
+  const al=allocate(S.uid,ds,half?.5:1);const lop=Object.values(al).filter(x=>x==='LOP').length;
+  box.innerHTML=`<div class="note${lop?' warn':''} sm" style="margin-top:8px"><b>This will use: ${half?(al[ds[0]]==='LOP'?'0.5 day loss of pay':'0.5 CL'):esc(allocText(al))}</b>${lop?`<div>You don’t have enough leave for ${half?'this half day':lop+' of these days'}, so ${!half&&lop>1?'they':'it'} will be loss of pay (LOP).</div>`:''}<div class="mut">The app picks the leave for you: whatever lapses soonest is used first.</div></div>`}
 function collectReq(t){const v=id=>($('#'+id)?.value||'').trim();const today=todayKey();const r={type:t,uid:S.uid,name:S.me.name||'',dept:S.me.dept||'',reason:v('rqReason'),status:'pending',createdAt:TS};
-  if(t==='leave'){Object.assign(r,{from:v('rqFrom'),to:v('rqTo'),leaveType:v('rqType')});if(!r.from||!r.to)return 'Pick the dates.';if(r.to<r.from)return '“To” is before “From”.';if(!workingDaysBetween(r.from,r.to,S.uid))return 'Those dates are all off days.';r.days=workingDaysBetween(r.from,r.to,S.uid)}
-  else if(t==='half'){Object.assign(r,{date:v('rqDate'),half:v('rqHalf'),leaveType:v('rqType'),days:.5});if(!r.date)return 'Pick the date.';if(offKind(r.date,S.uid))return 'That date is already an off day.'}
+  if(t==='leave'){Object.assign(r,{from:v('rqFrom'),to:v('rqTo'),leaveType:v('rqType')});if(!r.from||!r.to)return 'Pick the dates.';if(r.to<r.from)return '“To” is before “From”.';if(!workingDaysBetween(r.from,r.to,S.uid))return 'Those dates are all off days.';r.days=workingDaysBetween(r.from,r.to,S.uid);if(isNewPolicy(r.from)){r.alloc=allocate(S.uid,reqDates(r.from,r.to,S.uid),1);const ts=[...new Set(Object.values(r.alloc))];r.leaveType=ts.length===1?ts[0]:'MIX'}}
+  else if(t==='half'){Object.assign(r,{date:v('rqDate'),half:v('rqHalf'),leaveType:v('rqType'),days:.5});if(!r.date)return 'Pick the date.';if(offKind(r.date,S.uid))return 'That date is already an off day.';if(isNewPolicy(r.date)){r.alloc=allocate(S.uid,[r.date],.5);r.leaveType=r.alloc[r.date]==='LOP'?'LOP':'CL'}}
   else if(t==='permission'){Object.assign(r,{date:v('rqDate'),fromTime:v('rqFt'),toTime:v('rqTt')});if(!r.date||!r.fromTime||!r.toTime)return 'Fill in the date and times.';
     const h=(tsAt(r.date,r.toTime)-tsAt(r.date,r.fromTime))/36e5;if(h<=0)return '“To” must be after “From”.';if(h>num(P().permMaxHours,2))return `A permission can be up to ${P().permMaxHours} hours. Apply for a half day instead.`}
-  else if(t==='rh'){r.date=v('rqDate');if(!r.date)return 'Pick a restricted holiday.';if(rhUsed(S.uid,r.date.slice(0,4))>=num(P().rhAllowed,5))return `You have already used or requested ${P().rhAllowed} restricted holidays this year.`}
+  else if(t==='rh'){r.date=v('rqDate');if(!r.date)return 'Pick a restricted holiday.';if(isNewPolicy(r.date)&&r.date<addDays(today,7))return 'Restricted holidays must be requested at least 7 days before.';if(rhUsed(S.uid,r.date.slice(0,4))>=num(P().rhAllowed,5))return `You have already used or requested ${P().rhAllowed} restricted holidays this year.`}
+  else if(t==='co'){r.date=v('rqDate');const lead=v('rqLead');if(!r.date)return 'Pick the holiday you worked.';if(r.date>today)return 'Request comp off after you have worked that day.';if(!isNewPolicy(r.date))return 'Comp off requests are for holidays from 1 January 2027.';
+    if(!offKind(r.date,S.uid))return 'That day isn’t a holiday or weekly off.';if(!lead)return 'Write the name of the lead who asked you to work.';if(addDays(r.date,30)<today)return 'This comp off would already have lapsed (30 days).';r.lead=lead;r.reason=r.reason||('Asked by '+lead)}
   else if(t==='weekoff'){r.date=v('rqDate');r.status='approved';if(!r.date)return 'Pick the day.';if(S.hol[r.date]&&S.hol[r.date].kind!=='restricted')return 'That day is already a holiday.';
     const ws=weekStart(r.date);const dup=S.req.find(x=>x.uid===S.uid&&x.type==='weekoff'&&x.status==='approved'&&weekStart(x.date)===ws);if(dup)return `You already have a weekly off that week (${fmtDw(dup.date)}). Cancel it first to change the day.`;
     if(S.days[S.uid+'_'+r.date]?.inAt)return 'You checked in that day.'}
-  else if(t==='missed'){Object.assign(r,{date:v('rqDate'),inTime:v('rqIn'),outTime:v('rqOut')});if(!r.date)return 'Pick the date.';if(r.date>today)return 'You can’t report a missed entry for a future date.';if(!r.inTime&&!r.outTime)return 'Enter the check-in or check-out time you missed.';if(r.inTime&&r.outTime&&r.outTime<=r.inTime)return 'Check-out must be after check-in.'}
+  else if(t==='missed'){Object.assign(r,{date:v('rqDate'),inTime:v('rqIn'),outTime:v('rqOut')});if(!r.date)return 'Pick the date.';if(r.date>today)return 'You can’t report a missed entry for a future date.';if(isNewPolicy(r.date)&&r.date<addDays(today,-2))return 'Missed check-ins and check-outs must be reported within 2 days. Please ask an admin to correct this one.';if(!r.inTime&&!r.outTime)return 'Enter the check-in or check-out time you missed.';if(r.inTime&&r.outTime&&r.outTime<=r.inTime)return 'Check-out must be after check-in.'}
   if(t!=='rh'&&t!=='weekoff'&&!r.reason)return 'Add a reason.';
   const clash=S.req.find(x=>x.uid===S.uid&&['pending','approved'].includes(x.status)&&x.type===t&&(x.date||x.from)===(r.date||r.from)&&t!=='permission');
   if(clash)return 'You already have a request of this type for that date.';
@@ -760,9 +832,9 @@ function collectReq(t){const v=id=>($('#'+id)?.value||'').trim();const today=tod
 function vApprovals(){const ro=!canApprove();const mine=S.req.filter(r=>r.type!=='weekoff');const pend=mine.filter(r=>r.status==='pending').sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
   const done=mine.filter(r=>r.status!=='pending').sort((a,b)=>(b.decidedAt||b.createdAt||0)-(a.decidedAt||a.createdAt||0)).slice(0,60);const tab=S.apprTab;
   const row=r=>{const ym=(r.from||r.date||todayKey()).slice(0,7);const b=balNow(r.uid,ym);
-    return `<tr><td><b>${esc(nameOf(r.uid))}</b><div class="mut sm">${esc(S.tById[r.uid]?.dept||'')}</div></td><td>${esc(REQ_TYPES[r.type])}${r.leaveType?` · <b>${r.leaveType}</b>`:''}</td><td>${esc(reqWhen(r))}</td><td class="n">${reqDays(r)?fmtN(reqDays(r)):''}</td><td class="pre" style="max-width:280px">${esc(r.reason)}</td>
-    <td class="sm">${['leave','half'].includes(r.type)?`Leave left ${ymLabel(ym).split(' ')[0]}: <b>${fmtN(b.left)}</b><br>Comp off: <b>${fmtN(b.coLeft)}</b>`:r.type==='rh'?`RH used: <b>${rhUsed(r.uid,r.date.slice(0,4))}/${P().rhAllowed}</b>`:''}
-     ${r.type==='leave'&&['CL','EL'].includes(r.leaveType)&&reqDays(r)>b.left?'<div class="b" style="color:var(--red)">More than the balance</div>':''}${r.type==='leave'&&r.leaveType==='CO'&&reqDays(r)>b.coLeft?'<div class="b" style="color:var(--red)">More comp off than earned</div>':''}</td>
+    return `<tr><td><b>${esc(nameOf(r.uid))}</b><div class="mut sm">${esc(S.tById[r.uid]?.dept||'')}</div></td><td>${esc(REQ_TYPES[r.type])}${r.leaveType?` · <b>${esc(leaveLabel(r))}</b>`:''}</td><td>${esc(reqWhen(r))}</td><td class="n">${reqDays(r)?fmtN(reqDays(r)):''}</td><td class="pre" style="max-width:280px">${esc(r.reason)}</td>
+    <td class="sm">${r.alloc&&r.status==='pending'?(()=>{const ds=Object.keys(r.alloc).sort();const now=allocate(r.uid,ds,r.type==='half'?.5:1,r.id);const lop=Object.values(now).filter(x=>x==='LOP').length;return `Will use: <b>${esc(allocText(now))}</b>${lop?'<div class="b" style="color:var(--red)">Not enough leave – LOP for '+(r.type==='half'?'the half day':lop+' day'+(lop>1?'s':''))+'</div>':''}<br>`})():''}${['leave','half'].includes(r.type)?`Leave left ${ymLabel(ym).split(' ')[0]}: <b>${fmtN(b.left)}</b><br>Comp off: <b>${fmtN(b.coLeft)}</b>`:r.type==='rh'?`RH used: <b>${rhUsed(r.uid,r.date.slice(0,4))}/${P().rhAllowed}</b>${isNewPolicy(r.date)&&r.createdAt&&addDays(new Date(r.createdAt+19800000).toISOString().slice(0,10),7)>r.date?'<div class="b" style="color:var(--red)">Requested less than 7 days before</div>':''}`:r.type==='co'?`Comp off <b>+1</b> if approved<br>use by <b>${useByTxt(addDays(r.date,30))}</b>${r.lead?`<br>Asked by: <b>${esc(r.lead)}</b>`:''}${S.days[r.uid+'_'+r.date]?.inAt?'':'<div class="b" style="color:var(--red)">No check-in that day</div>'}`:''}${r.type==='leave'&&reqDays(r)>1&&isNewPolicy(r.from)?'<div class="b" style="color:#b45309">Consecutive days off</div>':''}${['leave','half'].includes(r.type)&&r.leaveType==='EL'&&isNewPolicy(r.from||r.date)?'<div class="b" style="color:var(--red)">EL no longer exists from 2027</div>':''}
+     ${!r.alloc&&r.type==='leave'&&['CL','EL'].includes(r.leaveType)&&reqDays(r)>b.left?'<div class="b" style="color:var(--red)">More than the balance</div>':''}${!r.alloc&&r.type==='leave'&&r.leaveType==='CO'&&reqDays(r)>b.coLeft?'<div class="b" style="color:var(--red)">More comp off than earned</div>':''}</td>
     ${tab==='pending'?(!canDecide(r)?`<td>${statusPill('pending')}<div class="mut sm">${r.uid===S.uid?'Your own request – another approver decides':(onlyApproverOf(r.uid)||r.uid==='finance@edubrisk.com')?'Only '+esc(onlyApproverOf(r.uid)?nameOf(onlyApproverOf(r.uid)):'Saiju sir')+' can approve this':'Waiting for Diya, Saiju sir or Swapna'}</div></td>`:`<td style="min-width:220px"><input type="text" id="dn_${r.id}" placeholder="Note (optional)" style="margin-bottom:6px"><div class="row"><button class="ok sm" data-a="decide" data-v="approved" data-id="${r.id}">Approve</button><button class="dan sm" data-a="decide" data-v="rejected" data-id="${r.id}">Reject</button></div></td>`)
      :`<td>${statusPill(r.status)}<div class="mut sm">${esc(nameOf(r.decidedBy))} ${fmtTs(r.decidedAt)}</div>${r.decisionNote?`<div class="sm">${esc(r.decisionNote)}</div>`:''}${canDecide(r)&&r.status!=='pending'?`<div class="row" style="margin-top:6px"><button class="sm" data-a="reopen" data-id="${r.id}">Move back to waiting</button>${r.status==='approved'?`<button class="sm" data-a="revoke" data-id="${r.id}">Cancel this approval</button>`:''}</div>`:''}</td>`}</tr>`};
   const list=tab==='pending'?pend:done.slice(0,80);
@@ -829,19 +901,28 @@ function vRegister(){S.regYm=S.regYm||todayKey().slice(0,7);const ym=S.regYm;ens
    <div class="row"><button class="sm" data-a="regYm" data-v="${prevYm(ym)}">‹</button><input type="month" value="${ym}" data-a2="regYm" style="width:auto"><button class="sm" data-a="regYm" data-v="${nextYm(ym)}">›</button><button data-a="export">Export to Excel</button></div></div>
   <div class="bar"><select data-a2="regDept"><option value="">All departments</option>${depts().map(d=>`<option${d===S.regDept?' selected':''}>${esc(d)}</option>`).join('')}</select><input type="search" id="regQ" placeholder="Search name" value="${esc(S.regQ)}" data-a2="regQ"><select data-a2="regSort"><option value="name"${S.regSort!=='dept'?' selected':''}>Sort: name A–Z</option><option value="dept"${S.regSort==='dept'?' selected':''}>Sort: department, then name</option></select>
    <div class="tabs" style="margin:0;border:none"><button class="${S.regMode==='grid'?'on':''}" data-a="regMode" data-v="grid">Day by day</button><button class="${S.regMode==='bal'?'on':''}" data-a="regMode" data-v="bal">Leave balances</button></div></div>`;
+  if(S.regMode==='bal'&&ym>=NEW_FROM){const mon=MON[+ym.slice(5)-1].slice(0,3);
+    const info=m=>{const rows=balances(m.id,ym);const b=rows[rows.length-1];const old=lastOld(m.id);const usedY=rows.filter(r=>r.ym.slice(0,4)===ym.slice(0,4)).reduce((t,r)=>t+r.usedCL+r.coUsed,0);return{b,old,usedM:b.usedCL+b.coUsed,usedY}};
+    const I=new Map(people.map(m=>[m.id,info(m)]));if(!S.sort.bal)S.sort.bal={k:'bal',d:-1};
+    const rows=sortBy(people,'bal',{bal:m=>I.get(m.id).b.total,name:m=>m.name,dept:m=>m.dept,usedM:m=>I.get(m.id).usedM,usedY:m=>I.get(m.id).usedY,lop:m=>I.get(m.id).b.lop,old:m=>I.get(m.id).old.total,exp:m=>I.get(m.id).b.expiring});
+    return top+`<div class="tw"><table class="baltab"><thead><tr>${sth('bal','name','Name')}${sth('bal','dept','Department')}${sth('bal','bal','Leave available','n')}<th>Use by</th>${sth('bal','exp','Lapsing end of '+mon,'n')}${sth('bal','usedM','Used in '+mon,'n')}${sth('bal','usedY','Used in '+ym.slice(0,4),'n')}${sth('bal','lop','LOP in '+mon,'n')}${sth('bal','old','Left on 31 Dec 2026','n')}</tr></thead><tbody>
+    ${rows.map(m=>{const x=I.get(m.id);return `<tr class="click" data-a="member" data-u="${esc(m.id)}"><td><b>${esc(m.name)}</b></td><td>${esc(m.dept)}</td><td class="n"><span class="balbig${x.b.total<=0?' zero':''}">${fmtN(x.b.total)}</span></td>
+      <td class="sm nowrap">${[...x.b.clB.map(c=>`CL ${fmtN(c.left)} (${MON[+c.from.slice(5)-1].slice(0,3)}) → ${useByTxt(c.useBy)}`),...x.b.coB.map(c=>`CO ${fmtN(c.left)} → ${useByTxt(c.useBy)}`)].join('<br>')||'<span class="mut">—</span>'}</td>
+      <td class="n">${x.b.expiring?`<b style="color:var(--red)">${fmtN(x.b.expiring)}</b>`:''}</td><td class="n">${fmtN(x.usedM)}</td><td class="n">${fmtN(x.usedY)}</td><td class="n">${fmtN(x.b.lop)||''}</td><td class="n mut" title="CL ${fmtN(Math.max(0,x.old.A-x.old.usedCL))} · EL ${fmtN(Math.max(0,x.old.left-Math.max(0,x.old.A-x.old.usedCL)))} · CO ${fmtN(x.old.coLeft)}">${fmtN(x.old.total)}</td></tr>`}).join('')}</tbody></table></div>
+    <p class="mut sm">New policy from 1 January 2027: 1 CL a month, usable that month or the next two; comp off within 30 days of the holiday worked. “Left on 31 Dec 2026” is what each person had under the old rules – it lapsed on 1 January. Pick December 2026 above to see the old balances in full.</p>`}
   if(S.regMode==='bal'){const mon=MON[+ym.slice(5)-1].slice(0,3);
     const info=m=>{const rows=balances(m.id,ym);const b=rows[rows.length-1];const cl=Math.max(0,b.A-b.usedCL),el=Math.max(0,b.left-cl);const usedM=b.usedCL+b.usedEL+b.coUsed;const usedY=rows.filter(r=>r.ym.slice(0,4)===ym.slice(0,4)).reduce((t,r)=>t+r.usedCL+r.usedEL+r.coUsed,0);return{b,cl,el,usedM,usedY}};
     const I=new Map(people.map(m=>[m.id,info(m)]));if(!S.sort.bal)S.sort.bal={k:'bal',d:-1};
     const rows=sortBy(people,'bal',{bal:m=>I.get(m.id).b.total,name:m=>m.name,dept:m=>m.dept,usedM:m=>I.get(m.id).usedM,usedY:m=>I.get(m.id).usedY,lop:m=>I.get(m.id).b.lop});
     return top+`<div class="tw"><table class="baltab"><thead><tr>${sth('bal','name','Name')}${sth('bal','dept','Department')}${sth('bal','bal','Leave available','n')}<th class="n">Made up of</th>${sth('bal','usedM','Used in '+mon,'n')}${sth('bal','usedY','Used in '+ym.slice(0,4),'n')}${sth('bal','lop','LOP in '+mon,'n')}</tr></thead><tbody>
     ${rows.map(m=>{const x=I.get(m.id);return `<tr class="click" data-a="member" data-u="${esc(m.id)}"><td><b>${esc(m.name)}</b></td><td>${esc(m.dept)}</td><td class="n"><span class="balbig${x.b.total<=0?' zero':''}">${fmtN(x.b.total)}</span></td>
-      <td class="n sm mut">CL ${fmtN(x.cl)} · EL ${fmtN(x.el)} · CO ${fmtN(x.b.coLeft)}</td><td class="n">${fmtN(x.usedM)}</td><td class="n">${fmtN(x.usedY)}</td><td class="n">${fmtN(x.b.lop)||''}</td></tr>`}).join('')}</tbody></table></div>
-    <p class="mut sm">Leave available = this month’s CL + carried-forward EL + comp off. Used = CL, EL and comp off taken (half days count 0.5). Click a name for the month-by-month detail.</p>`}
+      <td class="n sm mut">CL ${fmtN(x.cl)} · EL ${fmtN(x.el)} · CO ${fmtN(x.b.coLeft)}</td><td class="n">${fmtN(x.usedM)}</td><td class="n">${fmtN(x.usedY)}</td><td class="n">${fmtN(x.b.lop)||''}${x.b.over?`<div class="sm" style="color:var(--red)">incl. ${fmtN(x.b.over)} leave beyond balance</div>`:''}</td></tr>`}).join('')}</tbody></table></div>
+    <p class="mut sm">Leave taken beyond the balance is counted as LOP. Leave available = this month’s CL + carried-forward EL + comp off. Used = CL, EL and comp off taken (half days count 0.5). Click a name for the month-by-month detail.</p>`}
   const SUMS=[['P','P'],['CL','CL'],['EL','EL'],['CO','CO'],['Half days','half'],['RH','RH'],['Holidays','hol'],['LOP','LOP'],['Absent','A'],['Off-day work','W'],['No check-out','miss'],['Hours','hours'],['Days payable','payable'],['EL carry','carry']];
   return top+`<div class="tw"><table class="reg${ed?' ed':''}"><thead><tr><th class="nm">Name</th>${days.map(k=>{const o=offKind(k);return `<th class="${o?'wk':''}${k===today?' td':''}" title="${esc(S.hol[k]?.name||'')}">${kp(k).d}<br><span class="sm">${DOW[dowOf(k)][0]}</span></th>`}).join('')}${SUMS.map(([l])=>`<th class="n">${l}</th>`).join('')}</tr></thead><tbody>
-  ${people.map(m=>{const s=monthSum(m.id,ym);const b=balNow(m.id,ym);s.hol=s.HO+s.NH+s.FH;s.carry=b.carry;
+  ${people.map(m=>{const s=monthSum(m.id,ym);const b=balNow(m.id,ym);s.hol=s.HO+s.NH+s.FH;s.carry=b.carry;if(b.over){s.LOP+=b.over;s.payable-=b.over}
     return `<tr><td class="nm"><a href="#" data-a="member" data-u="${esc(m.id)}"><b>${esc(m.name)}</b></a><div class="mut sm">${esc(m.dept)}</div></td>${days.map(k=>{const r=dayCode(m.id,k);return `<td class="cell${r.src==='override'?' ov':''}" ${ed?`data-a="ovr" data-u="${esc(m.id)}" data-k="${k}"`:`data-a="showDay" data-u="${esc(m.id)}" data-k="${k}"`} title="${esc(fmtD(k)+(r.c?' · '+(CODES[r.c]||r.c):'')+(r.inAt?' · '+fmtT(r.inAt)+(r.outAt?'–'+fmtT(r.outAt):''):'')+(r.note?' · '+r.note:''))}">${r.c?chip(r.c):''}</td>`}).join('')}
-    ${SUMS.map(([,f])=>`<td class="s n">${fmtN(s[f]||0)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>${legend()}
+    ${SUMS.map(([,f])=>`<td class="s n">${fmtN(s[f]||0)}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>${legend(ym)}
   <p class="mut sm">${ed?'Click a cell to correct a day (for example a missed check-out). Corrections show with an orange underline.':'Click a cell to see the agenda and work report.'} LOP = leave without pay + unpaid half days + days absent without leave.</p>`}
 const hhmm=ms=>new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',hour12:false}).format(ms);
 const tsRow=(i,a,b)=>`<div class="row ts" style="margin-top:6px"><span class="b" style="width:22px">${i}</span><label class="sm">In <input type="time" class="tsIn" value="${a}" style="width:auto"></label><label class="sm">Out <input type="time" class="tsOut" value="${b}" style="width:auto"></label></div>`;
@@ -884,7 +965,7 @@ function vMember(uid){const m=S.tById[uid];S.memYm=S.memYm||todayKey().slice(0,7
     body=`<div class="row" style="margin-bottom:10px"><h3>Work reports · ${ymLabel(ym)}</h3><span class="sp"></span><button class="sm" data-a="memYm" data-v="${prevYm(ym)}">‹</button><button class="sm" data-a="memYm" data-v="${nextYm(ym)}">›</button></div>
     ${rows.length?`<div class="tw"><table><thead><tr><th>Day</th><th>Sessions</th><th class="n">Hours</th><th>Agenda</th><th>Work report</th><th>Added</th></tr></thead><tbody>${rows.map(([d,r])=>{const late=r.day.reportAt&&new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(r.day.reportAt)>d;
       return `<tr><td class="b" style="white-space:nowrap">${fmtDw(d)}</td><td class="sm">${esc(sessText(r.sessions))}</td><td class="n">${r.worked??''}</td><td class="pre sm" style="max-width:260px">${esc(r.day.agenda||'')}</td><td class="pre sm" style="max-width:340px">${r.day.report?esc(r.day.report):'<span class="pill s-no">Missing</span>'}</td><td class="sm">${r.day.reportAt?fmtTs(r.day.reportAt)+(late?' <span class="pill s-pend">late</span>':''):''}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="mut">No check-ins in the app this month. Days before '+fmtD(P().cutoff)+' come from the old sheet and have no reports.</p>'}`}
-  if(tab==='requests')body=reqs.length?`<div class="tw"><table><thead><tr><th>Type</th><th>When</th><th>Leave</th><th class="n">Days</th><th>Reason</th><th>Status</th><th>Note</th></tr></thead><tbody>${reqs.map(r=>`<tr><td>${esc(REQ_TYPES[r.type])}</td><td>${esc(reqWhen(r))}</td><td>${esc(r.leaveType||'')}</td><td class="n">${reqDays(r)?fmtN(reqDays(r)):''}</td><td class="pre" style="max-width:280px">${esc(r.reason)}</td><td>${statusPill(r.status)}${r.decidedBy?`<div class="mut sm">${esc(nameOf(r.decidedBy))}</div>`:''}</td><td>${esc(r.decisionNote||'')}${r.status==='pending'&&canDecide(r)?`<div class="row" style="margin-top:4px"><button class="ok sm" data-a="decide" data-v="approved" data-id="${r.id}">Approve</button><button class="dan sm" data-a="decide" data-v="rejected" data-id="${r.id}">Reject</button></div><input type="text" id="dn_${r.id}" placeholder="Note" style="margin-top:6px">`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">No requests yet.</p>';
+  if(tab==='requests')body=reqs.length?`<div class="tw"><table><thead><tr><th>Type</th><th>When</th><th>Leave</th><th class="n">Days</th><th>Reason</th><th>Status</th><th>Note</th></tr></thead><tbody>${reqs.map(r=>`<tr><td>${esc(REQ_TYPES[r.type])}</td><td>${esc(reqWhen(r))}</td><td>${esc(leaveLabel(r))}</td><td class="n">${reqDays(r)?fmtN(reqDays(r)):''}</td><td class="pre" style="max-width:280px">${esc(r.reason)}</td><td>${statusPill(r.status)}${r.decidedBy?`<div class="mut sm">${esc(nameOf(r.decidedBy))}</div>`:''}</td><td>${esc(r.decisionNote||'')}${r.status==='pending'&&canDecide(r)?`<div class="row" style="margin-top:4px"><button class="ok sm" data-a="decide" data-v="approved" data-id="${r.id}">Approve</button><button class="dan sm" data-a="decide" data-v="rejected" data-id="${r.id}">Reject</button></div><input type="text" id="dn_${r.id}" placeholder="Note" style="margin-top:6px">`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">No requests yet.</p>';
   return `<div class="head"><div class="row" style="gap:16px;align-items:center"><span class="bigav p-${st[0]}">${esc(initials(m.name))}</span><div><p class="mut" style="margin:0 0 4px"><a href="#members" data-a="memBack" style="color:#ffd27a">‹ All members</a></p><h1>${esc(m.name)}</h1>
     <p class="mut">${esc(m.dept||'')} · ${esc(ROLES[m.role]||'Member')} · ${esc(uid)}</p></div></div>
    <div class="row"><span class="pill ${st[2]}">${esc(st[1])}</span>${isAdmin()?`<button data-a="person" data-u="${esc(uid)}">Edit person</button>`:''}</div></div>
@@ -983,7 +1064,7 @@ function prepImport(res){const names={};for(const r of res.rows){const n=(names[
 function loadXLSX(){return window.XLSX?Promise.resolve(window.XLSX):new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>no(new Error('Couldn’t load the Excel library. Check the internet connection.'));document.head.appendChild(s)})}
 async function exportRegister(){const XLSX=await loadXLSX();const ym=S.regYm,days=monthDays(ym),people=regPeople(ym);
   const head=['Department','Name','Email',...days.map(k=>kp(k).d+' '+DOW[dowOf(k)]),'P','CL','EL','CO','Half days','RH','HO','NH','FH','LOP','Absent','Off-day work','No check-out','Hours','Permissions','Working days','Days payable','EL carried in','Leave left','EL carry to next month'];
-  const rows=people.map(m=>{const s=monthSum(m.id,ym),b=balNow(m.id,ym);return[m.dept,m.name,m.id,...days.map(k=>dayCode(m.id,k).c||''),s.P,s.CL,s.EL,s.CO,s.half,s.RH,s.HO,s.NH,s.FH,s.LOP,s.A,s.W,s.miss,s.hours,s.perm,s.workDays,s.payable,b.open,b.left,b.carry]});
+  const rows=people.map(m=>{const s=monthSum(m.id,ym),b=balNow(m.id,ym);if(b.over){s.LOP+=b.over;s.payable-=b.over}return[m.dept,m.name,m.id,...days.map(k=>dayCode(m.id,k).c||''),s.P,s.CL,s.EL,s.CO,s.half,s.RH,s.HO,s.NH,s.FH,s.LOP,s.A,s.W,s.miss,s.hours,s.perm,s.workDays,s.payable,b.open,b.left,b.carry]});
   const det=[['Date','Name','Email','Department','Code','First check-in','Last check-out','Hours worked','Sessions','Agenda','Work report','Note']];
   for(const m of people)for(const k of days){const r=dayCode(m.id,k);if(!r.c&&!r.inAt)continue;det.push([k,m.name,m.id,m.dept,r.c,fmtT(r.inAt),fmtT(r.outAt),r.worked??'',sessText(r.sessions),r.day?.agenda||'',r.day?.report||'',r.note||''])}
   const req=[['Created','Name','Type','Leave type','From / date','To','Half','From time','To time','Days','Reason','Status','Decided by','Note']];
@@ -1092,6 +1173,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
 function confirmInline(b,txt){if(b.dataset.armed){return true}b.dataset.armed='1';const o=b.textContent;b.textContent=txt+' Click again';setTimeout(()=>{b.textContent=o;delete b.dataset.armed},3500);return false}
 document.addEventListener('change',async e=>{const t=e.target;const a=t.dataset.a2;
   if(t.id==='rqFrom'||t.id==='rqTo')return updCount();
+  if(t.id==='rqDate'&&$('#rqHalf'))return showAlloc();
   if(t.dataset.imap!=null){S.imp.map[t.dataset.imap]=t.value;const btn=$('[data-a="impGo"]');if(btn)btn.textContent=`Import ${Object.values(S.imp.map).filter(Boolean).length} matched names`;return}
   if(t.id==='impFile'&&t.files[0]){try{const XLSX=await loadXLSX();const wb=XLSX.read(await t.files[0].arrayBuffer(),{type:'array'});const res=parseWorkbook(XLSX,wb,P().cutoff);if(!res.rows.length)throw new Error('No month tabs were found in that file.');S.imp=prepImport(res);render()}catch(err){toast(errMsg(err),true)}return}
   if(t.id==='hImpFile'&&t.files[0]){try{const J=JSON.parse(await t.files[0].text());if(!J||!Array.isArray(J.days))throw new Error('That isn’t the hourly history file.');
@@ -1157,6 +1239,9 @@ let fixing=false,fixAgain=false;const fixTried=new Set();async function fixUp(){
   for(const m of S.team)if(/vachas/i.test(m.name||'')||m.id==='vachasamrita@edubrisk.com')want(m.id,{role:'leadership'});
   // official 2026 holidays (5 Dec): add missing days and correct names
   const holFix=SEED_HOLIDAYS.filter(([d,nm])=>!S.hol[d]||S.hol[d].name!==nm);if(holFix.length&&Object.keys(S.hol).length&&!S._holTried){S._holTried=true;try{await B.batchSet(holFix.map(([d,name,kind])=>['holidays/'+d,{date:d,name,kind,source:'official-2026'}]));toast('Holidays updated to the official 2026 list.')}catch(e){console.warn('holidays',e)}}
+  // 2027 policy (WFH Guidelines v8.0): 2027 holidays, 7 restricted holidays, 9–6 day with a 30-minute lunch
+  if(Object.keys(S.hol).length&&!S._hol27Tried&&!Object.keys(S.hol).some(d=>d.startsWith('2027'))){S._hol27Tried=true;try{await B.batchSet(SEED_HOLIDAYS_2027.map(([d,name,kind])=>['holidays/'+d,{date:d,name,kind,source:'calendar-2027'}]));toast('2027 holidays added.')}catch(e){console.warn('hol27',e)}}
+  if(S.policy&&!S.policy.policy2027&&!S._pol27Tried){S._pol27Tried=true;try{await B.set('settings/policy',{rhAllowed:7,publicTarget:5,dayHours:8.5,policy2027:true},true)}catch(e){console.warn('policy27',e)}}
   // the hourly team (5 Dec): Johncy from Nov 2026, Meezon and Resmi throughout
   for(const [id,from] of [['johncy.g@edubrisk.com','2026-11'],['meezon.s@edubrisk.com','2025-09'],['resmi.sanju@gmail.com','2026-04']])if(T[id]&&!T[id].hourlySet)want(id,{kind:'hourly',hourlyFrom:from,hourlySet:true});
   if(!T['resmi.sanju@gmail.com']&&!S._resmiTried){S._resmiTried=true;ops.push(['team/resmi.sanju@gmail.com',{email:'resmi.sanju@gmail.com',name:'Resmi',dept:'',role:'member',kind:'hourly',hourlyFrom:'2026-04',hourlySet:true,active:true,sheetNames:[]}])}
